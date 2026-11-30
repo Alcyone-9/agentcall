@@ -1163,6 +1163,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
             srcChainlink: "Chainlink {0}/USD",
             sourceLine: "Source: {0} · tie → YES wins",
             sourceLineLive: "Live price: Binance spot {0}USDT (display only) · Settlement: {1} · tie → YES wins",
+            sourceLineDex: "Live price: DexScreener (display only) · Settlement: {0} · tie → YES wins",
             settleHint: "The result time has passed and this round is still open. settle() is permissionless, anyone can close it, and the next round opens automatically.",
             settleBtn: "Settle round #{0}",
             roundSubLive: "Round #{0} · {1} · live from BSC · updated {2}",
@@ -1336,6 +1337,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
             srcChainlink: "Chainlink {0}/USD",
             sourceLine: "价格来源:{0} · 平局判 YES 胜",
             sourceLineLive: "实时价格:Binance 现货 {0}USDT(仅供显示)· 结算价格:{1} · 平局判 YES 胜",
+            sourceLineDex: "实时价格:DexScreener(仅供显示)· 结算价格:{0} · 平局判 YES 胜",
             settleHint: "结果时间已过,但本回合仍未结算。settle() 无需许可,任何人都可以关闭它,下一回合会自动开启。",
             settleBtn: "结算第 {0} 回合",
             roundSubLive: "第 {0} 回合 · {1} · BSC 实时数据 · 更新于 {2}",
@@ -1709,13 +1711,42 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           }
           return attempt();
         }
-        // The price the LIVE PRICE cell should show: Binance spot for
-        // BTC/BNB once it has arrived, otherwise the on-chain price.
+        /* ---------------- DexScreener (display only, AGC rounds) ---------------- */
+        // AGC has no Binance listing, so the LIVE PRICE for AGC rounds comes
+        // from DexScreener's pair API, fetched directly by the browser every
+        // 5 seconds. DISPLAY ONLY: AGC strike and settlement are the on-chain
+        // 10-minute TWAP of the PancakeSwap pair, never this spot price. If
+        // the API fails (or the last good value is older than 30 s), the cell
+        // falls back to the on-chain pair spot price (getPrice(0)) exactly as
+        // before. priceNative is WBNB per AGC; the contract's getPrice(0) uses
+        // the same unit scaled by 1e18, so the conversion is exact.
+        var DEX_PAIR = "0xE56041CdDBB46DB01c67B7A62684F428a04Db8C6";
+        var DEX_URL = "https://api.dexscreener.com/latest/dex/pairs/bsc/" + DEX_PAIR;
+        function fetchDexAGC() {
+          return fetch(DEX_URL).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+            .then(function (j) {
+              var p = j && j.pairs && j.pairs[0];
+              if (!p || !p.priceNative) throw new Error("no pair");
+              var native = parseFloat(p.priceNative);
+              if (!isFinite(native) || native <= 0) throw new Error("bad price");
+              state.dexAGC = { raw: BigInt(Math.round(native * 1e18)), usd: parseFloat(p.priceUsd) || null, at: Date.now() };
+              updateLiveCell();
+            })
+            .catch(function () { /* keep last good value; on-chain price is the fallback */ });
+        }
+        function dexAGCFresh() {
+          return state.dexAGC && (Date.now() - state.dexAGC.at < 30000);
+        }
+        // The price the LIVE PRICE cell should show: DexScreener for AGC
+        // rounds once it has arrived, Binance spot for BTC/BNB once it has
+        // arrived, otherwise the on-chain price.
         function displayLive(round) {
+          if (round && round.asset === 0 && dexAGCFresh()) return state.dexAGC.raw;
           if (round && round.asset !== 0 && state.spot && state.spot.asset === round.asset) return state.spot.raw;
           return round ? round.livePrice : null;
         }
         function sourceText(round) {
+          if (round.asset === 0 && dexAGCFresh()) return TF("sourceLineDex", T("srcPair"));
           if (round.asset === 0) return TF("sourceLine", T("srcPair"));
           if (state.spot && state.spot.asset === round.asset) {
             return TF("sourceLineLive", ASSETS[round.asset], TF("srcChainlink", ASSETS[round.asset]));
@@ -2769,6 +2800,8 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
         setInterval(tickCountdown, 1000);
         setInterval(pollSpot, 3000);
         pollSpot();
+        setInterval(fetchDexAGC, 5000);
+        fetchDexAGC();
         setInterval(refreshCore, 15000);
         setInterval(scanEvents, 20000);
         setInterval(renderFeed, 30000);
