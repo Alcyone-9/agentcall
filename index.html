@@ -473,7 +473,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           <ol>
             <li data-i18n-html="rule1"><b>How to play.</b> Pick a room, choose YES or NO, and buy one ticket at that room's fixed stake. YES means: the asset's price at the result time is at or above the strike. NO means: below the strike. A tie goes to YES (settlement price ≥ strike wins for YES).</li>
             <li data-i18n-html="rule2"><b>10-minute rounds.</b> One round runs at a time, rotating AGC → BTC → BNB. Betting is open for the first 5 minutes, then betting closes and everyone waits 5 more minutes; the result is read on-chain at minute 10. The gap is deliberate, nobody can bet in the last seconds when the outcome is nearly certain. Anyone can call settle() once the result time arrives, and the next round opens automatically. Round durations are bounded on-chain, between 300 and 3600 seconds.</li>
-            <li data-i18n-html="rule3"><b>The strike is the live price.</b> When a round opens, the strike is the live on-chain price at that moment, rounded to a neat tick (BTC to the nearest $100, BNB to the nearest $1, AGC to the nearest 0.1 nWBNB). There are no fixed thresholds, every round starts close to 50/50. BTC and BNB settlement prices come from the Chainlink round at the result time; the AGC settlement price is a 10-minute TWAP from the PancakeSwap AGC/WBNB pair, not the spot price.</li>
+            <li data-i18n-html="rule3"><b>The strike is the live price.</b> When a round opens, the strike is the live on-chain price at that moment, rounded to a neat tick (BTC to the nearest $100, BNB to the nearest $1, AGC to the nearest 0.1 nWBNB). There are no fixed thresholds, every round starts close to 50/50. BTC and BNB settlement prices come from the Chainlink round at the result time; the AGC settlement price is a 10-minute TWAP from the PancakeSwap AGC/WBNB pair, not the spot price. The live price displayed during a BTC or BNB round is the Binance spot price and is for display only — it never decides a round; wins and losses are settled by Chainlink.</li>
             <li data-i18n-html="rule4"><b>Parimutuel 95 / 5.</b> There is no house odds table. Winners of a room split <b>95% of that room's total pot</b> (both sides) in proportion to their stake; <b>5% goes to the project</b> as a fee. Backing the side with less money in it pays more per ticket. The winners' pot is frozen at settle (the distributable amount), so nothing that happens afterwards can change it.</li>
             <li data-i18n-html="rule5"><b>VOID if one side is empty.</b> A room needs at least one bet on <b>each</b> side (minimum 1 vs 1) to resolve. If either side has zero stake when the round settles, that room is VOID and every bettor in it is refunded in full, no fee taken. Other rooms in the same round resolve normally.</li>
             <li data-i18n-html="rule6"><b>In-game balance.</b> Winnings and VOID refunds are credited to your in-game balance inside the contract, not sent to your wallet. Your next bet uses that balance first and only pulls the shortfall from your wallet (you approve only the shortfall). Use Deposit to top the balance up and Withdraw to move it back to your wallet whenever you like.</li>
@@ -850,7 +850,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           rulesH: "Rules",
           rule1: "<b>How to play.</b> Pick a room, choose YES or NO, and buy one ticket at that room's fixed stake. YES means: the asset's price at the result time is at or above the strike. NO means: below the strike. A tie goes to YES (settlement price ≥ strike wins for YES).",
           rule2: "<b>10-minute rounds.</b> One round runs at a time, rotating AGC → BTC → BNB. Betting is open for the first 5 minutes, then betting closes and everyone waits 5 more minutes; the result is read on-chain at minute 10. The gap is deliberate, nobody can bet in the last seconds when the outcome is nearly certain. Anyone can call settle() once the result time arrives, and the next round opens automatically. Round durations are bounded on-chain, between 300 and 3600 seconds.",
-          rule3: "<b>The strike is the live price.</b> When a round opens, the strike is the live on-chain price at that moment, rounded to a neat tick (BTC to the nearest $100, BNB to the nearest $1, AGC to the nearest 0.1 nWBNB). There are no fixed thresholds, every round starts close to 50/50. BTC and BNB settlement prices come from the Chainlink round at the result time; the AGC settlement price is a 10-minute TWAP from the PancakeSwap AGC/WBNB pair, not the spot price.",
+          rule3: "<b>The strike is the live price.</b> When a round opens, the strike is the live on-chain price at that moment, rounded to a neat tick (BTC to the nearest $100, BNB to the nearest $1, AGC to the nearest 0.1 nWBNB). There are no fixed thresholds, every round starts close to 50/50. BTC and BNB settlement prices come from the Chainlink round at the result time; the AGC settlement price is a 10-minute TWAP from the PancakeSwap AGC/WBNB pair, not the spot price. The live price displayed during a BTC or BNB round is the Binance spot price and is for display only — it never decides a round; wins and losses are settled by Chainlink.",
           rule4: "<b>Parimutuel 95 / 5.</b> There is no house odds table. Winners of a room split <b>95% of that room's total pot</b> (both sides) in proportion to their stake; <b>5% goes to the project</b> as a fee. Backing the side with less money in it pays more per ticket. The winners' pot is frozen at settle (the distributable amount), so nothing that happens afterwards can change it.",
           rule5: "<b>VOID if one side is empty.</b> A room needs at least one bet on <b>each</b> side (minimum 1 vs 1) to resolve. If either side has zero stake when the round settles, that room is VOID and every bettor in it is refunded in full, no fee taken. Other rooms in the same round resolve normally.",
           rule6: "<b>In-game balance.</b> Winnings and VOID refunds are credited to your in-game balance inside the contract, not sent to your wallet. Your next bet uses that balance first and only pulls the shortfall from your wallet (you approve only the shortfall). Use Deposit to top the balance up and Withdraw to move it back to your wallet whenever you like.",
@@ -956,7 +956,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           rulesH: "规则",
           rule1: "<b>玩法。</b>选择一个房间,选 YES 或 NO,按该房间的固定金额买一张票。YES 表示:结果时刻资产价格达到或高于行权价。NO 表示:低于行权价。平局判 YES 胜(结算价 ≥ 行权价时 YES 胜)。",
           rule2: "<b>每回合 10 分钟。</b>同一时间只进行一个回合,资产按 AGC → BTC → BNB 轮换。前 5 分钟开放下注,之后下注关闭,再等待 5 分钟;结果在第 10 分钟在链上读取。这个间隔是刻意设计的,没有人能在结果几乎确定时在最后几秒下注。结果时间一到,任何人都可以调用 settle(),下一回合会自动开启。回合时长在链上受限,介于 300 到 3600 秒之间。",
-          rule3: "<b>行权价就是实时价格。</b>回合开启时,行权价是当时的链上实时价格,并四舍五入到整齐的刻度(BTC 取最接近的 $100,BNB 取最接近的 $1,AGC 取最接近的 0.1 nWBNB)。没有固定门槛,每一回合都接近 50/50。BTC 和 BNB 的结算价来自结果时刻的 Chainlink 轮次;AGC 的结算价是 PancakeSwap AGC/WBNB 交易对的 10 分钟 TWAP,而不是现货价格。",
+          rule3: "<b>行权价就是实时价格。</b>回合开启时,行权价是当时的链上实时价格,并四舍五入到整齐的刻度(BTC 取最接近的 $100,BNB 取最接近的 $1,AGC 取最接近的 0.1 nWBNB)。没有固定门槛,每一回合都接近 50/50。BTC 和 BNB 的结算价来自结果时刻的 Chainlink 轮次;AGC 的结算价是 PancakeSwap AGC/WBNB 交易对的 10 分钟 TWAP,而不是现货价格。BTC 和 BNB 回合期间显示的实时价格是 Binance 现货价格,仅供显示,永不决定回合结果;输赢由 Chainlink 结算。",
           rule4: "<b>同注分彩 95 / 5。</b>没有庄家赔率表。房间的赢家按质押比例分走该房间总奖池(双方合计)的 <b>95%</b>;<b>5% 作为手续费归项目方</b>。押在金额较少的一方,每张票的回报更高。赢家奖池在结算时冻结(即 distributable 金额),之后发生的任何事情都不会改变它。",
           rule5: "<b>一侧为空则 VOID。</b>房间需要<b>每一侧</b>至少有一笔下注(最低 1 对 1)才能结算。如果结算时任一侧质押为零,该房间 VOID,所有下注者全额退款,不收手续费。同一回合的其他房间正常结算。",
           rule6: "<b>游戏内余额。</b>奖金和 VOID 退款会记入您在合约内的游戏余额,不会发送到钱包。下一次下注先用这笔余额,只从钱包扣除差额(您只需授权差额)。用「存入」补充余额,用「提取」随时把余额转回钱包。",
@@ -1162,6 +1162,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
             srcPair: "PancakeSwap AGC/WBNB · 10-min TWAP",
             srcChainlink: "Chainlink {0}/USD",
             sourceLine: "Source: {0} · tie → YES wins",
+            sourceLineLive: "Live price: Binance spot {0}USDT (display only) · Settlement: {1} · tie → YES wins",
             settleHint: "The result time has passed and this round is still open. settle() is permissionless, anyone can close it, and the next round opens automatically.",
             settleBtn: "Settle round #{0}",
             roundSubLive: "Round #{0} · {1} · live from BSC · updated {2}",
@@ -1334,6 +1335,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
             srcPair: "PancakeSwap AGC/WBNB · 10 分钟 TWAP",
             srcChainlink: "Chainlink {0}/USD",
             sourceLine: "价格来源:{0} · 平局判 YES 胜",
+            sourceLineLive: "实时价格:Binance 现货 {0}USDT(仅供显示)· 结算价格:{1} · 平局判 YES 胜",
             settleHint: "结果时间已过,但本回合仍未结算。settle() 无需许可,任何人都可以关闭它,下一回合会自动开启。",
             settleBtn: "结算第 {0} 回合",
             roundSubLive: "第 {0} 回合 · {1} · BSC 实时数据 · 更新于 {2}",
@@ -1599,6 +1601,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           account: null, signer: null, gameW: null, tokenW: null,
           walletAGC: null, igBal: null,
           gasPrice: null, bnbUsd: null, betGasUnits: 200000,
+          spot: null,                     // Binance spot for display: {asset, raw 8-dec USD}
           round: null, rooms: [],
           scannedTo: DEPLOY_BLOCK - 1, scanning: false,
           bets: [],                       // all BetPlaced, ascending
@@ -1677,6 +1680,79 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           return loadRoundOnce();
         }
 
+        /* ---------------- Binance spot (display only) ---------------- */
+        // The LIVE PRICE shown for BTC/BNB rounds comes from Binance spot,
+        // which moves continuously. The on-chain Chainlink feed only pushes
+        // a new answer after a 0.5% move or an hourly heartbeat, so it lags
+        // the market and players complained it was inaccurate. Binance spot
+        // is DISPLAY ONLY: win/loss and settlement still use the on-chain
+        // Chainlink round (the one whose updatedAt is not past resolveTime),
+        // exactly as the contract settles, and the source line under the
+        // round says so. AGC has no Binance listing, so AGC rounds keep the
+        // AGC/WBNB pair price, unchanged.
+        var BINANCE_HOSTS = ["https://data-api.binance.vision", "https://api.binance.com"];
+        function fetchBinanceSpot(symbol) {
+          var i = 0;
+          function attempt() {
+            return fetch(BINANCE_HOSTS[i] + "/api/v3/ticker/price?symbol=" + symbol)
+              .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+              .then(function (j) {
+                var p = parseFloat(j && j.price);
+                if (!isFinite(p) || p <= 0) throw new Error("bad price");
+                return p;
+              })
+              .catch(function (e) {
+                i++;
+                if (i < BINANCE_HOSTS.length) return attempt();
+                throw e;
+              });
+          }
+          return attempt();
+        }
+        // The price the LIVE PRICE cell should show: Binance spot for
+        // BTC/BNB once it has arrived, otherwise the on-chain price.
+        function displayLive(round) {
+          if (round && round.asset !== 0 && state.spot && state.spot.asset === round.asset) return state.spot.raw;
+          return round ? round.livePrice : null;
+        }
+        function sourceText(round) {
+          if (round.asset === 0) return TF("sourceLine", T("srcPair"));
+          if (state.spot && state.spot.asset === round.asset) {
+            return TF("sourceLineLive", ASSETS[round.asset], TF("srcChainlink", ASSETS[round.asset]));
+          }
+          return TF("sourceLine", TF("srcChainlink", ASSETS[round.asset]));
+        }
+        function updateLiveCell() {
+          var round = state.round;
+          if (!round || round.settled) return;
+          var el = $("livePrice");
+          if (el) {
+            var live = displayLive(round);
+            el.textContent = fmtPrice(round.asset, live, state.bnbUsd);
+            if (live !== null && live !== undefined) el.className = "v " + (live >= round.strike ? "up" : "down");
+          }
+          var sl = $("sourceLine");
+          if (sl) sl.textContent = sourceText(round);
+        }
+        function pollSpot() {
+          var round = state.round;
+          var jobs = [];
+          if (round && round.asset !== 0) {
+            var asset = round.asset;
+            jobs.push(fetchBinanceSpot(ASSETS[asset] + "USDT").then(function (p) {
+              state.spot = { asset: asset, raw: BigInt(Math.round(p * 1e8)) };
+              if (asset === 2) state.bnbUsd = p;
+              updateLiveCell();
+            }).catch(function () {}));
+          }
+          if (!round || round.asset !== 2) {
+            // Keep the USD conversion rate behind AGC prices and gas on the
+            // Binance BNB spot rate too (display only, same as above).
+            jobs.push(fetchBinanceSpot("BNBUSDT").then(function (p) { state.bnbUsd = p; }).catch(function () {}));
+          }
+          return Promise.all(jobs);
+        }
+
         function loadRoom(ridBn, roomId) {
           return Promise.all([
             game.getRoom(ridBn, roomId),
@@ -1730,7 +1806,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           var nowSec = Math.floor(Date.now() / 1000);
           var phase = phaseOf(round, nowSec);
           var phaseLabel = { betting: T("phaseBetting"), waiting: T("phaseWaiting"), ready: T("phaseReady"), settled: T("phaseSettled") }[phase];
-          var live = round.livePrice;
+          var live = displayLive(round);
           var liveCls = "";
           if (live !== null && live !== undefined) {
             liveCls = live >= round.strike ? "up" : "down";
@@ -1751,7 +1827,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
             + "<span>" + T("tCloses") + " " + fmtClock(round.betCloseTime) + "</span>"
             + "<span>" + T("tWaiting") + " " + fmtClock(round.resolveTime) + "</span>"
             + "<span>" + T("tResult") + " " + fmtClock(round.resolveTime) + "</span>"
-            + "<span>" + TF("sourceLine", round.asset === 0 ? T("srcPair") : TF("srcChainlink", ASSETS[round.asset])) + "</span>"
+            + '<span id="sourceLine">' + sourceText(round) + "</span>"
             + "</div>";
           html += '<div class="settle-row" id="settleRow">'
             + '<span class="hint">' + T("settleHint") + '</span>'
@@ -2691,6 +2767,8 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
         }
 
         setInterval(tickCountdown, 1000);
+        setInterval(pollSpot, 3000);
+        pollSpot();
         setInterval(refreshCore, 15000);
         setInterval(scanEvents, 20000);
         setInterval(renderFeed, 30000);
