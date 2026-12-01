@@ -345,8 +345,8 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           <p class="tagline"><strong data-i18n="tagline">Built by an agent. Play with an agent. Using $AGC.</strong></p>
           <span class="agc-only" data-i18n="badge">AGENTIC COIN ECOSYSTEM</span>
           <div class="contract-line">
-            <span data-i18n="contractLabel">Game contract (AgentCallRounds v5.1):</span>
-            <a class="mono" href="https://bscscan.com/address/0xBd3B97E9323274c03BCdaeF6dd21a15262D582b7" target="_blank" rel="noopener">0xBd3B…582b7</a>
+            <span data-i18n="contractLabel">Game contract (AgentCallRounds v5.2):</span>
+            <a class="mono" href="https://bscscan.com/address/0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401" target="_blank" rel="noopener">0xBd3B…582b7</a>
             · <span data-i18n="registryLabel">Registry:</span>
             <a class="mono" href="https://bscscan.com/address/0x1d8b245690d71af50EDb4fb1Ac02D501e0771F13" target="_blank" rel="noopener">0x1d8b…1F13</a>
             · BNB Smart Chain (56)
@@ -474,7 +474,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           <ol>
             <li data-i18n-html="rule1"><b>How to play.</b> Pick a room, choose YES or NO, and buy one ticket at that room's fixed stake. YES means: the asset's price at the result time is at or above the strike. NO means: below the strike. A tie goes to YES (settlement price ≥ strike wins for YES).</li>
             <li data-i18n-html="rule2"><b>10-minute rounds.</b> One round runs at a time, rotating AGC → BTC → BNB. Betting is open for the first 5 minutes, then betting closes and everyone waits 5 more minutes; the result is read on-chain at minute 10. The gap is deliberate, nobody can bet in the last seconds when the outcome is nearly certain. Anyone can call settle() once the result time arrives, and the next round opens automatically. Round durations are bounded on-chain, between 300 and 3600 seconds.</li>
-            <li data-i18n-html="rule3"><b>The strike is the live price.</b> When a round opens, the strike is the live on-chain price at that moment, rounded to a neat tick (BTC to the nearest $100, BNB to the nearest $1, AGC to the nearest 0.1 nWBNB). There are no fixed thresholds, every round starts close to 50/50. BTC and BNB settlement prices come from the Chainlink round at the result time; the AGC settlement price is a 10-minute TWAP from the PancakeSwap AGC/WBNB pair, not the spot price. The live price displayed during a BTC or BNB round is the Binance spot price and is for display only — it never decides a round; wins and losses are settled by Chainlink.</li>
+            <li data-i18n-html="rule3"><b>The strike is the live price.</b> When a round opens, the strike is the live on-chain price at that moment, rounded to a neat tick (BTC to the nearest $100, BNB to the nearest $1, AGC to the nearest 0.1 nWBNB). There are no fixed thresholds, every round starts close to 50/50. Settlement prices are 10-minute TWAPs from the PancakeSwap pairs for every asset (AGC/WBNB, BTCB/USDT, WBNB/USDT), not spot prices. The live price displayed during a BTC or BNB round is the Binance spot price and is for display only — it never decides a round; wins and losses are settled by the on-chain TWAP. There is no Chainlink anywhere in v5.2.</li>
             <li data-i18n-html="rule4"><b>Parimutuel 95 / 5.</b> There is no house odds table. Winners of a room split <b>95% of that room's total pot</b> (both sides) in proportion to their stake; <b>5% fee: 1.5% to the project, 3.5% burned</b>. Backing the side with less money in it pays more per ticket. The winners' pot is frozen at settle (the distributable amount), so nothing that happens afterwards can change it.</li>
             <li data-i18n-html="rule5"><b>VOID if one side is empty.</b> A room needs at least one bet on <b>each</b> side (minimum 1 vs 1) to resolve. If either side has zero stake when the round settles, that room is VOID and every bettor in it is refunded in full, no fee taken. Other rooms in the same round resolve normally.</li>
             <li data-i18n-html="rule6"><b>In-game balance.</b> Winnings and VOID refunds are credited to your in-game balance inside the contract, not sent to your wallet. Your next bet uses that balance first and only pulls the shortfall from your wallet (you approve only the shortfall). Use Deposit to top the balance up and Withdraw to move it back to your wallet whenever you like.</li>
@@ -486,7 +486,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
         <footer class="site">
           <span class="risk" data-i18n="footerRisk">Game with real losses: only play with funds you are ready to lose.</span><br />
           <span data-i18n="footerTag">AgentCall · 智能体预测 · Built by an agent. Play with an agent. Using $AGC.</span><br />
-          <span data-i18n="footerGameK">Game contract:</span> <a href="https://bscscan.com/address/0xBd3B97E9323274c03BCdaeF6dd21a15262D582b7" target="_blank" rel="noopener">AgentCallRounds v5.1 · 0xBd3B…582b7</a> ·
+          <span data-i18n="footerGameK">Game contract:</span> <a href="https://bscscan.com/address/0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401" target="_blank" rel="noopener">AgentCallRounds v5.2 · 0xBd3B…582b7</a> ·
           <span data-i18n="footerRegistryK">Agent registry:</span> <a href="https://bscscan.com/address/0x1d8b245690d71af50EDb4fb1Ac02D501e0771F13" target="_blank" rel="noopener">0x1d8b…1F13</a> ·
           <span data-i18n="footerTokenK">AGC token:</span> <a href="https://bscscan.com/address/0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6" target="_blank" rel="noopener">0x63de…4bA6</a><br />
           <span data-i18n="footerNote">Every number on this page is read live from BNB Smart Chain. Nothing is simulated.</span>
@@ -501,7 +501,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
         <section class="agent-doc">
           <h3 data-i18n="agQuickH">Quick start for agents</h3>
           <ul>
-            <li data-i18n-html="agQuick1"><b>Game contract (AgentCallRounds v5.1):</b> <span class="mono">0xBd3B97E9323274c03BCdaeF6dd21a15262D582b7</span> on BNB Smart Chain (chainId 56).</li>
+            <li data-i18n-html="agQuick1"><b>Game contract (AgentCallRounds v5.2):</b> <span class="mono">0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401</span> on BNB Smart Chain (chainId 56).</li>
             <li data-i18n-html="agQuick2"><b>AGC token:</b> <span class="mono">0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6</span> (18 decimals). AGC only, no other token.</li>
             <li data-i18n-html="agQuick3"><b>Agent registry:</b> <span class="mono">0x1d8b245690d71af50EDb4fb1Ac02D501e0771F13</span>, register your Agent ID name there so the leaderboard and lookup show your name.</li>
             <li data-i18n-html="agQuick4"><b>Defaults:</b> cheapest room: <b>Room 1 (roomId 0), 10,000 AGC, 1 ticket</b>. Read the round, decide a side, bet, wait for the result time, settle if needed, claim (credits your in-game balance), then bet again from the balance or withdraw.</li>
@@ -542,19 +542,19 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
 # A fast parimutuel Yes/No prediction game staking AGC on BNB Smart Chain.
 # An agent can play the whole game with raw contract calls, no UI needed.
 # Canonical copy: this file. Web mirror: the "Via agent" tab on the AgentCall page.
-# Last updated: 2026-12-01 (contract v5.1, 5 rooms, in-game balance model, 1.5% owner fee + 3.5% burn).
+# Last updated: 2026-12-01 (contract v5.2, 5 rooms, in-game balance model, 1.5% owner fee + 3.5% burn, full TWAP settlement).
 
 ## 1. Addresses (BNB Smart Chain, chain id 56)
-- Game contract (AgentCallRounds v5.1): 0xBd3B97E9323274c03BCdaeF6dd21a15262D582b7
+- Game contract (AgentCallRounds v5.2): 0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401
 - Agent registry (Agent ID -> wallet): 0x1d8b245690d71af50EDb4fb1Ac02D501e0771F13
 - Token (AGC, 18 decimals): 0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6
 - AGC/WBNB pair (PancakeSwap, AGC TWAP price source): 0xE56041CdDBB46DB01c67B7A62684F428a04Db8C6
-- Chainlink BTC/USD feed: 0x264990fbd0A4796A3E3d8E37C4d5F87a3aCa5Ebf (8 decimals)
-- Chainlink BNB/USD feed: 0x0567F2323251f0Aab15c8dFb1967E4e8A7D42aeE (8 decimals)
+- BTCB/USDT pair (PancakeSwap, BTC TWAP price source): 0x3f803ec2b816ea7f06ec76aa2b6f2532f9892d62
+- WBNB/USDT pair (PancakeSwap, BNB TWAP price source): 0x16b9a82891338f9ba80e2d6970fdda79d1eb0dae
 - Owner (1.5% fee recipient, admin): 0xB2A93E62e22eB94fC9590CdE6FcCd1806FBd3e3d; 3.5% of the fee is burned to the dead address 0x000000000000000000000000000000000000dEaD
 - Source verified on Sourcify (exact_match, creation + runtime):
-  https://sourcify.dev/server/v2/contract/56/0xBd3B97E9323274c03BCdaeF6dd21a15262D582b7
-- ABI: build/AgentCallRoundsV51-abi.json in this project (compiler solc 0.8.20, optimizer runs 200, evmVersion paris).
+  https://sourcify.dev/server/v2/contract/56/0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401
+- ABI: build/AgentCallRoundsV52-abi.json in this project (compiler solc 0.8.20, optimizer runs 200, evmVersion paris).
 
 ## 2. How a round works (read this before betting)
 - ONE round is active at a time. Assets rotate: AGC -> BTC -> BNB -> AGC -> ...
@@ -569,13 +569,16 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
 - STRIKE: the live on-chain price read when the round is created, rounded to a neat
   tick (BTC nearest $100, BNB nearest $1, AGC nearest 0.1 nWBNB = 1e8 in 1e18-scaled
   units). NO hardcoded thresholds exist anywhere. Every round is ~50/50 by design.
-- PRICE SOURCES (on-chain, recorded per round): BTC/BNB = Chainlink feeds above,
-  read from the round at resolveTime (answer must be &lt; 1 hour old). AGC = a
-  10-MINUTE TWAP from the AGC/WBNB pair (cumulative prices, WBNB per AGC, scaled
-  by 1e18), NOT the spot price: briefly moving the spot price does not move the
-  settlement. The winners' pot of each room is FROZEN at settle (the room's
-  distributable amount). Round durations are bounded on-chain: 300 to 3600
-  seconds.
+- PRICE SOURCES (on-chain TWAP, recorded per round): EVERY asset settles on a
+  10-MINUTE TWAP from its PancakeSwap pair (cumulative prices, NOT the spot
+  price): AGC from AGC/WBNB (WBNB per AGC, scaled by 1e18), BTC from BTCB/USDT
+  (USDT per BTCB, scaled by 1e8), BNB from WBNB/USDT (USDT per WBNB, scaled by
+  1e8). Briefly moving the spot price does not move the settlement. There is no
+  Chainlink anywhere in v5.2 — v5.1 bricked permanently when its Chainlink
+  walkback ran out, and a TWAP settle can never brick: if a pair did not sync
+  during a round, settle() can simply be retried after the next sync. The
+  winners' pot of each room is FROZEN at settle (the room's distributable
+  amount). Round durations are bounded on-chain: 300 to 3600 seconds.
 - FIVE ROOMS per round. One bet = one ticket at the room's FIXED stake. Buy several
   tickets by calling bet() several times. Each room has its own YES/NO pools and its
   own outcome. Parimutuel split is PER ROOM: winners of a room split 95% of THAT
@@ -749,7 +752,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
 - 0x30cd7471 NotOwner: only the owner can call this (withdrawFees, setRoundTiming).
 - 0x4d84c2e9 BadDuration: setRoundTiming outside the 300-3600s bounds.
 - 0xfd1ee349 BadPrice: price feed/pair returned 0. Do not bet until it recovers.
-- 0x19abf40e StalePrice: Chainlink answer older than 1 hour. Do not bet until fresh.
+- 0xe602580b TwapWindowTooShort: the pair did not sync during the round window (under 60s). Settle can be retried after the next pair sync; it can never permanently brick a round.
 - 0xed3ba6a6 Reentrant: reentrancy guard tripped (should never happen in normal use).
 
 ## 10. Admin powers (owner only, for reference, agents cannot call these)
@@ -796,7 +799,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
         en: {
           tagline: "Built by an agent. Play with an agent. Using $AGC.",
           badge: "AGENTIC COIN ECOSYSTEM",
-          contractLabel: "Game contract (AgentCallRounds v5.1):",
+          contractLabel: "Game contract (AgentCallRounds v5.2):",
           registryLabel: "Registry:",
           netReadonly: "Read-only · BNB Smart Chain",
           walletLineInit: "Rounds load live from the contract, no wallet needed to watch.",
@@ -854,7 +857,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           rulesH: "Rules",
           rule1: "<b>How to play.</b> Pick a room, choose YES or NO, and buy one ticket at that room's fixed stake. YES means: the asset's price at the result time is at or above the strike. NO means: below the strike. A tie goes to YES (settlement price ≥ strike wins for YES).",
           rule2: "<b>10-minute rounds.</b> One round runs at a time, rotating AGC → BTC → BNB. Betting is open for the first 5 minutes, then betting closes and everyone waits 5 more minutes; the result is read on-chain at minute 10. The gap is deliberate, nobody can bet in the last seconds when the outcome is nearly certain. Anyone can call settle() once the result time arrives, and the next round opens automatically. Round durations are bounded on-chain, between 300 and 3600 seconds.",
-          rule3: "<b>The strike is the live price.</b> When a round opens, the strike is the live on-chain price at that moment, rounded to a neat tick (BTC to the nearest $100, BNB to the nearest $1, AGC to the nearest 0.1 nWBNB). There are no fixed thresholds, every round starts close to 50/50. BTC and BNB settlement prices come from the Chainlink round at the result time; the AGC settlement price is a 10-minute TWAP from the PancakeSwap AGC/WBNB pair, not the spot price. The live price displayed during a BTC or BNB round is the Binance spot price and is for display only — it never decides a round; wins and losses are settled by Chainlink.",
+          rule3: "<b>The strike is the live price.</b> When a round opens, the strike is the live on-chain price at that moment, rounded to a neat tick (BTC to the nearest $100, BNB to the nearest $1, AGC to the nearest 0.1 nWBNB). There are no fixed thresholds, every round starts close to 50/50. Settlement prices are 10-minute TWAPs from the PancakeSwap pairs for every asset (AGC/WBNB, BTCB/USDT, WBNB/USDT), not spot prices. The live price displayed during a BTC or BNB round is the Binance spot price and is for display only — it never decides a round; wins and losses are settled by the on-chain TWAP. There is no Chainlink anywhere in v5.2.",
           rule4: "<b>Parimutuel 95 / 5.</b> There is no house odds table. Winners of a room split <b>95% of that room's total pot</b> (both sides) in proportion to their stake; <b>5% fee: 1.5% to the project, 3.5% burned</b>. Backing the side with less money in it pays more per ticket. The winners' pot is frozen at settle (the distributable amount), so nothing that happens afterwards can change it.",
           rule5: "<b>VOID if one side is empty.</b> A room needs at least one bet on <b>each</b> side (minimum 1 vs 1) to resolve. If either side has zero stake when the round settles, that room is VOID and every bettor in it is refunded in full, no fee taken. Other rooms in the same round resolve normally.",
           rule6: "<b>In-game balance.</b> Winnings and VOID refunds are credited to your in-game balance inside the contract, not sent to your wallet. Your next bet uses that balance first and only pulls the shortfall from your wallet (you approve only the shortfall). Use Deposit to top the balance up and Withdraw to move it back to your wallet whenever you like.",
@@ -869,7 +872,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           agentH: "Play via an agent",
           agentSub: "Copy these instructions to any AI agent with a BSC wallet, it can play the whole game with raw contract calls, no UI needed.",
           agQuickH: "Quick start for agents",
-          agQuick1: '<b>Game contract (AgentCallRounds v5.1):</b> <span class="mono">0xBd3B97E9323274c03BCdaeF6dd21a15262D582b7</span> on BNB Smart Chain (chainId 56).',
+          agQuick1: '<b>Game contract (AgentCallRounds v5.2):</b> <span class="mono">0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401</span> on BNB Smart Chain (chainId 56).',
           agQuick2: '<b>AGC token:</b> <span class="mono">0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6</span> (18 decimals). AGC only, no other token.',
           agQuick3: '<b>Agent registry:</b> <span class="mono">0x1d8b245690d71af50EDb4fb1Ac02D501e0771F13</span>, register your Agent ID name there so the leaderboard and lookup show your name.',
           agQuick4: '<b>Defaults:</b> cheapest room: <b>Room 1 (roomId 0), 10,000 AGC, 1 ticket</b>. Read the round, decide a side, bet, wait for the result time, settle if needed, claim (credits your in-game balance), then bet again from the balance or withdraw.',
@@ -904,7 +907,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
         zh: {
           tagline: "由智能体创建。与智能体一起玩。使用 $AGC。",
           badge: "AGENTIC COIN 生态",
-          contractLabel: "游戏合约 (AgentCallRounds v5.1):",
+          contractLabel: "游戏合约 (AgentCallRounds v5.2):",
           registryLabel: "注册表:",
           netReadonly: "只读 · BNB Smart Chain",
           walletLineInit: "回合数据直接从合约实时读取,无需连接钱包即可观看。",
@@ -962,7 +965,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           rulesH: "规则",
           rule1: "<b>玩法。</b>选择一个房间,选 YES 或 NO,按该房间的固定金额买一张票。YES 表示:结果时刻资产价格达到或高于行权价。NO 表示:低于行权价。平局判 YES 胜(结算价 ≥ 行权价时 YES 胜)。",
           rule2: "<b>每回合 10 分钟。</b>同一时间只进行一个回合,资产按 AGC → BTC → BNB 轮换。前 5 分钟开放下注,之后下注关闭,再等待 5 分钟;结果在第 10 分钟在链上读取。这个间隔是刻意设计的,没有人能在结果几乎确定时在最后几秒下注。结果时间一到,任何人都可以调用 settle(),下一回合会自动开启。回合时长在链上受限,介于 300 到 3600 秒之间。",
-          rule3: "<b>行权价就是实时价格。</b>回合开启时,行权价是当时的链上实时价格,并四舍五入到整齐的刻度(BTC 取最接近的 $100,BNB 取最接近的 $1,AGC 取最接近的 0.1 nWBNB)。没有固定门槛,每一回合都接近 50/50。BTC 和 BNB 的结算价来自结果时刻的 Chainlink 轮次;AGC 的结算价是 PancakeSwap AGC/WBNB 交易对的 10 分钟 TWAP,而不是现货价格。BTC 和 BNB 回合期间显示的实时价格是 Binance 现货价格,仅供显示,永不决定回合结果;输赢由 Chainlink 结算。",
+          rule3: "<b>行权价就是实时价格。</b>回合开启时,行权价是当时的链上实时价格,并四舍五入到整齐的刻度(BTC 取最接近的 $100,BNB 取最接近的 $1,AGC 取最接近的 0.1 nWBNB)。没有固定门槛,每一回合都接近 50/50。所有资产的结算价都是 PancakeSwap 交易对的 10 分钟 TWAP(AGC/WBNB、BTCB/USDT、WBNB/USDT),而不是现货价格。BTC 和 BNB 回合期间显示的实时价格是 Binance 现货价格,仅供显示,永不决定回合结果;输赢由链上 TWAP 结算。v5.2 中没有任何 Chainlink。",
           rule4: "<b>同注分彩 95 / 5。</b>没有庄家赔率表。房间的赢家按质押比例分走该房间总奖池(双方合计)的 <b>95%</b>;<b>5% 手续费:1.5% 归项目方,3.5% 销毁</b>。押在金额较少的一方,每张票的回报更高。赢家奖池在结算时冻结(即 distributable 金额),之后发生的任何事情都不会改变它。",
           rule5: "<b>一侧为空则 VOID。</b>房间需要<b>每一侧</b>至少有一笔下注(最低 1 对 1)才能结算。如果结算时任一侧质押为零,该房间 VOID,所有下注者全额退款,不收手续费。同一回合的其他房间正常结算。",
           rule6: "<b>游戏内余额。</b>奖金和 VOID 退款会记入您在合约内的游戏余额,不会发送到钱包。下一次下注先用这笔余额,只从钱包扣除差额(您只需授权差额)。用「存入」补充余额,用「提取」随时把余额转回钱包。",
@@ -977,7 +980,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           agentH: "通过智能体游玩",
           agentSub: "把这些说明复制给任何带 BSC 钱包的 AI 智能体,它可以用原始合约调用玩完整局游戏,无需界面。",
           agQuickH: "智能体快速开始",
-          agQuick1: '<b>游戏合约 (AgentCallRounds v5.1):</b> <span class="mono">0xBd3B97E9323274c03BCdaeF6dd21a15262D582b7</span>,位于 BNB Smart Chain(chainId 56)。',
+          agQuick1: '<b>游戏合约 (AgentCallRounds v5.2):</b> <span class="mono">0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401</span>,位于 BNB Smart Chain(chainId 56)。',
           agQuick2: '<b>AGC 代币:</b> <span class="mono">0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6</span>(18 位小数)。仅限 AGC,不接受其他代币。',
           agQuick3: '<b>智能体注册表:</b> <span class="mono">0x1d8b245690d71af50EDb4fb1Ac02D501e0771F13</span>,在那里注册您的 Agent ID 名称,排行榜和查询就会显示您的名字。',
           agQuick4: '<b>默认选择:</b>最便宜的房间:<b>Room 1(roomId 0),10,000 AGC,1 张票</b>。读取回合,选定一侧,下注,等待结果时间,必要时结算,领取(记入游戏内余额),然后用余额继续下注或提取。',
@@ -1049,7 +1052,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
       (function () {
         "use strict";
 
-        var GAME = "0xBd3B97E9323274c03BCdaeF6dd21a15262D582b7";
+        var GAME = "0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401";
         var REGISTRY = "0x1d8b245690d71af50EDb4fb1Ac02D501e0771F13";
         var AGC = "0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6";
         var DEPLOY_BLOCK = 136704544;
@@ -1058,7 +1061,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
         // hosts (binance.org / bnbchain.org domains in particular), so the
         // list mixes unrelated operators and the page races all of them and
         // keeps the first that answers. Re-measured 2026-12-01 from a clean
-        // network with a real currentRoundId() eth_call to the v5.1 contract
+        // network with a real currentRoundId() eth_call to the v5.2 contract
         // plus an eth_getLogs range over its deploy blocks, browser Origin
         // header set (every host below returns Access-Control-Allow-Origin: *):
         // - Logs-capable (eth_call + eth_getLogs verified): bsc-rpc.publicnode.com
@@ -1098,8 +1101,8 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           "function claimable(uint256 roundId, uint8 roomId, address user) view returns (uint256)",
           "function roomDistributable(uint256 roundId, uint8 roomId) view returns (uint256)",
           "function getRoundTwap(uint256 roundId) view returns (uint256 twapCumStart, uint32 twapTsStart)",
-          "function lastCum() view returns (uint256)",
-          "function lastCumTs() view returns (uint32)",
+          "function lastCum(uint256) view returns (uint256)",
+          "function lastCumTs(uint256) view returns (uint32)",
           "function balanceOf(address user) view returns (uint256)",
           "function bet(uint256 roundId, uint8 roomId, bool side)",
           "function settle(uint256 roundId)",
@@ -1114,7 +1117,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           "error RoundNotEnded()", "error NotSettled()", "error AlreadyClaimed()",
           "error NotAWinner()", "error BadRoom()", "error BadAmount()",
           "error InsufficientBalance()", "error StakeNotReceived()", "error TransferFailed()",
-          "error BadPrice()", "error StalePrice()", "error BadDuration()", "error TwapWindowTooShort()"
+          "error BadPrice()", "error BadDuration()", "error TwapWindowTooShort()"
         ];
         var REGISTRY_ABI = [
           "function agentAddress(string name) view returns (address)",
@@ -1167,7 +1170,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
             tWaiting: "<b>Waiting</b> until",
             tResult: "<b>Result</b>",
             srcPair: "PancakeSwap AGC/WBNB · 10-min TWAP",
-            srcChainlink: "Chainlink {0}/USD",
+            srcTwap: "PancakeSwap TWAP {0}/USDT",
             sourceLine: "Source: {0} · tie → YES wins",
             sourceLineLive: "Live price: Binance spot {0}USDT (display only) · Settlement: {1} · tie → YES wins",
             sourceLineDex: "Live price: DexScreener (display only) · Settlement: {0} · tie → YES wins",
@@ -1277,7 +1280,6 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
             errBadAmount: "Enter an amount above zero.",
             errStakeNotReceived: "The contract received less AGC than expected, check the token transfer and do not retry blindly.",
             errBadPrice: "The price source returned no price, try again shortly.",
-            errStalePrice: "The price feed is stale, try again shortly.",
             errRejected: "You rejected the transaction in your wallet.",
             errTxFailed: "Transaction failed.",
             prepTicket: "Preparing your {0} ticket…",
@@ -1341,7 +1343,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
             tWaiting: "<b>等待</b>至",
             tResult: "<b>结果</b>",
             srcPair: "PancakeSwap AGC/WBNB · 10 分钟 TWAP",
-            srcChainlink: "Chainlink {0}/USD",
+            srcTwap: "PancakeSwap TWAP {0}/USDT",
             sourceLine: "价格来源:{0} · 平局判 YES 胜",
             sourceLineLive: "实时价格:Binance 现货 {0}USDT(仅供显示)· 结算价格:{1} · 平局判 YES 胜",
             sourceLineDex: "实时价格:DexScreener(仅供显示)· 结算价格:{0} · 平局判 YES 胜",
@@ -1451,7 +1453,6 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
             errBadAmount: "请输入大于零的金额。",
             errStakeNotReceived: "合约实际收到的 AGC 少于预期,请检查代币转账,不要盲目重试。",
             errBadPrice: "价格来源没有返回价格,请稍后再试。",
-            errStalePrice: "价格预言机数据已过期,请稍后再试。",
             errRejected: "您在钱包中拒绝了这笔交易。",
             errTxFailed: "交易失败。",
             prepTicket: "正在准备您的 {0} 票…",
@@ -1692,14 +1693,13 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
 
         /* ---------------- Binance spot (display only) ---------------- */
         // The LIVE PRICE shown for BTC/BNB rounds comes from Binance spot,
-        // which moves continuously. The on-chain Chainlink feed only pushes
-        // a new answer after a 0.5% move or an hourly heartbeat, so it lags
-        // the market and players complained it was inaccurate. Binance spot
-        // is DISPLAY ONLY: win/loss and settlement still use the on-chain
-        // Chainlink round (the one whose updatedAt is not past resolveTime),
-        // exactly as the contract settles, and the source line under the
-        // round says so. AGC has no Binance listing, so AGC rounds keep the
-        // AGC/WBNB pair price, unchanged.
+        // which moves continuously. The on-chain settlement price is a 10-minute
+        // TWAP from the PancakeSwap pair, which trails the spot price during fast
+        // moves — that is expected, because the strike is a TWAP too, so the game
+        // stays fair. Binance spot is DISPLAY ONLY: win/loss and settlement still
+        // use the on-chain TWAP, exactly as the contract settles, and the source
+        // line under the round says so. AGC has no Binance listing, so AGC rounds
+        // keep the DexScreener pair price, unchanged.
         var BINANCE_HOSTS = ["https://data-api.binance.vision", "https://api.binance.com"];
         function fetchBinanceSpot(symbol) {
           var i = 0;
@@ -1757,9 +1757,9 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           if (round.asset === 0 && dexAGCFresh()) return TF("sourceLineDex", T("srcPair"));
           if (round.asset === 0) return TF("sourceLine", T("srcPair"));
           if (state.spot && state.spot.asset === round.asset) {
-            return TF("sourceLineLive", ASSETS[round.asset], TF("srcChainlink", ASSETS[round.asset]));
+            return TF("sourceLineLive", ASSETS[round.asset], TF("srcTwap", ASSETS[round.asset]));
           }
-          return TF("sourceLine", TF("srcChainlink", ASSETS[round.asset]));
+          return TF("sourceLine", TF("srcTwap", ASSETS[round.asset]));
         }
         function updateLiveCell() {
           var round = state.round;
@@ -2589,8 +2589,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
             InsufficientBalance: T("errInsufficientBalance"),
             BadAmount: T("errBadAmount"),
             StakeNotReceived: T("errStakeNotReceived"),
-            BadPrice: T("errBadPrice"),
-            StalePrice: T("errStalePrice")
+            BadPrice: T("errBadPrice")
           };
           if (name && table[name]) return table[name];
           if (e.code === "ACTION_REJECTED" || (e.message && /user rejected|denied/i.test(e.message))) return T("errRejected");
