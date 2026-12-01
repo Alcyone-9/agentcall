@@ -1,10 +1,18 @@
 {
-  "updatedAt": "2026-12-01T16:45:52.388Z",
+  "updatedAt": "2026-12-01T17:20:20.543Z",
   "windowStart": "2026-12-02T17:00:00.000Z",
   "windowEnd": "2026-12-29T16:59:59.000Z",
   "windowStartBlock": null,
   "windowEndBlock": null,
   "prizePoolAGC": 3000000,
-  "participantCount": 0,
+  "participantCount": 1,
+  "handles": {
+    "0xb2a93e62e22eb94fc9590cde6fccd1806fbd3e3d": {
+      "x": "solvadrienne",
+      "status": "verified",
+      "sigKind": "eip712",
+      "signatureEIP712": "0x239e6bac880327ec36b2e34dcacbed0c4a65c81ad1170d97328b12f177f321e90057c74fb021b6f510a0df61717ce4c2d538281ddbd718edf739c6e9efa4b10c1b"
+    }
+  },
   "entries": []
 }
