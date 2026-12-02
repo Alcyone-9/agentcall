@@ -122,6 +122,22 @@
       .balance-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14px; }
       .balance-row strong { color: var(--text); font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
       .spin-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+      .auto-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+      .auto-field { display: grid; gap: 8px; }
+      .auto-field label { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+      .auto-field select { min-height: var(--touch); width: 100%; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); border-radius: var(--radius); padding: 9px 12px; font: inherit; font-weight: 700; }
+      .auto-status { color: var(--muted); font-size: 13px; min-height: 20px; }
+      dialog.summary-dialog { width: min(520px, calc(100vw - 32px)); border: 1px solid var(--gold-deep); border-radius: var(--radius-lg); background: var(--panel); color: var(--text); padding: 0; }
+      dialog.summary-dialog::backdrop { background: rgba(0,0,0,.72); }
+      .summary-body { padding: 22px; }
+      .summary-body h3 { margin: 0; font-family: "Silkscreen", monospace; font-size: 24px; }
+      .summary-body p { color: var(--muted); line-height: 1.6; }
+      .summary-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
+      .summary-stat { background: var(--bg-raise); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 12px 14px; }
+      .summary-stat .k { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+      .summary-stat .v { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; font-size: 19px; font-weight: 700; margin-top: 5px; overflow-wrap: anywhere; }
+      .summary-stat .v.positive { color: var(--yes); }
+      .summary-stat .v.negative { color: var(--no); }
       .spin-btn { font-size: 18px; min-height: 54px; }
       .result { min-height: 52px; border: 1px solid var(--line-soft); background: rgba(11,10,8,.45); border-radius: var(--radius); padding: 12px 14px; color: var(--muted); line-height: 1.55; }
       .result strong { color: var(--text); }
@@ -159,7 +175,8 @@
         .machine { padding: 16px; }
         .reel { min-height: 68px; }
         .reels { gap: 6px; }
-        .spin-row { grid-template-columns: 1fr; }
+        .spin-row, .auto-row { grid-template-columns: 1fr; }
+        .summary-stats { grid-template-columns: 1fr; }
       }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -277,6 +294,20 @@
               <button class="btn" id="reset-button" type="button">Reset demo</button>
             </div>
 
+            <div class="auto-row">
+              <div class="auto-field">
+                <label for="auto-count">Auto spin</label>
+                <select id="auto-count">
+                  <option value="10">10 spins</option>
+                  <option value="20">20 spins</option>
+                  <option value="50">50 spins</option>
+                  <option value="100">100 spins</option>
+                </select>
+              </div>
+              <button class="btn" id="auto-button" type="button">START AUTO</button>
+            </div>
+            <div class="auto-status" id="auto-status" aria-live="polite"></div>
+
             <div class="result" id="result" aria-live="polite">
               <strong>Ready.</strong> Pick a demo bet and spin. Real play opens only after the bankroll is funded.
             </div>
@@ -363,6 +394,24 @@
       <footer>
         AgentCall remains the main game. CallBET is a preview page until its bankroll, contract, and final rules are live.
       </footer>
+
+      <dialog class="summary-dialog" id="auto-summary" aria-labelledby="auto-summary-title">
+        <div class="summary-body">
+          <h3 id="auto-summary-title">Auto spin complete</h3>
+          <p id="auto-summary-note">Demo credits only. No real AGC was used.</p>
+          <div class="summary-stats">
+            <div class="summary-stat"><div class="k">Spins</div><div class="v" id="summary-spins">0</div></div>
+            <div class="summary-stat"><div class="k">Winning spins</div><div class="v" id="summary-wins">0</div></div>
+            <div class="summary-stat"><div class="k">Total bet</div><div class="v" id="summary-bet">0</div></div>
+            <div class="summary-stat"><div class="k">Total payout</div><div class="v" id="summary-payout">0</div></div>
+            <div class="summary-stat"><div class="k">Net result</div><div class="v" id="summary-net">0</div></div>
+            <div class="summary-stat"><div class="k">Biggest win</div><div class="v" id="summary-biggest">0</div></div>
+            <div class="summary-stat"><div class="k">Demo balance</div><div class="v" id="summary-balance">0</div></div>
+            <div class="summary-stat"><div class="k">Demo pool</div><div class="v" id="summary-pool">0</div></div>
+          </div>
+          <button class="btn btn-gold" id="summary-close" type="button">Close summary</button>
+        </div>
+      </dialog>
     </main>
 
     <script>
@@ -391,6 +440,13 @@
         var resultEl = document.getElementById("result");
         var spinButton = document.getElementById("spin-button");
         var resetButton = document.getElementById("reset-button");
+        var autoCountEl = document.getElementById("auto-count");
+        var autoButton = document.getElementById("auto-button");
+        var autoStatusEl = document.getElementById("auto-status");
+        var summaryDialog = document.getElementById("auto-summary");
+        var summaryClose = document.getElementById("summary-close");
+        var autoRunning = false;
+        var autoStopRequested = false;
         var initialGrid = [
           ["CALL", "YES", "NO"],
           ["AGC", "AGENT", "YES"],
@@ -492,17 +548,22 @@
           return checked ? Number(checked.value) : 10000;
         }
 
-        spinButton.addEventListener("click", function () {
-          if (spinning) return;
+        function setControlsDisabled(disabled) {
+          spinButton.disabled = disabled;
+          resetButton.disabled = disabled;
+          autoCountEl.disabled = disabled;
+          document.querySelectorAll('input[name="bet"]').forEach(function (input) { input.disabled = disabled; });
+        }
+
+        function spinOnce(done) {
           var bet = selectedBet();
           if (balance < bet) {
             resultEl.className = "result";
             resultEl.innerHTML = "<strong>Not enough demo credits.</strong> Lower the bet or reset the demo.";
+            done(null);
             return;
           }
           spinning = true;
-          spinButton.disabled = true;
-          resetButton.disabled = true;
           balance -= bet;
           pool += bet * 0.95;
           render();
@@ -532,18 +593,92 @@
             }
             render();
             spinning = false;
-            spinButton.disabled = false;
-            resetButton.disabled = false;
+            done({ bet: bet, payout: payout, details: outcome.details });
           }, 90);
+        }
+
+        function showAutoSummary(stats, reason) {
+          document.getElementById("summary-spins").textContent = fmt(stats.spins);
+          document.getElementById("summary-wins").textContent = fmt(stats.wins);
+          document.getElementById("summary-bet").textContent = fmt(stats.totalBet);
+          document.getElementById("summary-payout").textContent = fmt(stats.totalPayout);
+          var net = stats.totalPayout - stats.totalBet;
+          var netEl = document.getElementById("summary-net");
+          netEl.textContent = (net > 0 ? "+" : "") + fmt(net);
+          netEl.className = "v " + (net > 0 ? "positive" : net < 0 ? "negative" : "");
+          document.getElementById("summary-biggest").textContent = fmt(stats.biggestWin);
+          document.getElementById("summary-balance").textContent = fmt(balance);
+          document.getElementById("summary-pool").textContent = fmt(pool);
+          document.getElementById("auto-summary-note").textContent = reason + " Demo credits only. No real AGC was used.";
+          if (summaryDialog && typeof summaryDialog.showModal === "function") summaryDialog.showModal();
+        }
+
+        spinButton.addEventListener("click", function () {
+          if (spinning || autoRunning) return;
+          setControlsDisabled(true);
+          autoButton.disabled = true;
+          spinOnce(function () {
+            setControlsDisabled(false);
+            autoButton.disabled = false;
+          });
+        });
+
+        autoButton.addEventListener("click", function () {
+          if (autoRunning) {
+            autoStopRequested = true;
+            autoButton.disabled = true;
+            autoStatusEl.textContent = "Stopping after the current spin.";
+            return;
+          }
+          if (spinning) return;
+          var target = Number(autoCountEl.value);
+          var stats = { spins: 0, wins: 0, totalBet: 0, totalPayout: 0, biggestWin: 0 };
+          autoRunning = true;
+          autoStopRequested = false;
+          setControlsDisabled(true);
+          autoButton.disabled = false;
+          autoButton.textContent = "STOP AUTO";
+          autoStatusEl.textContent = "Auto spin 0 of " + target + ".";
+
+          function finish(reason) {
+            autoRunning = false;
+            autoStopRequested = false;
+            setControlsDisabled(false);
+            autoButton.disabled = false;
+            autoButton.textContent = "START AUTO";
+            autoStatusEl.textContent = "Auto spin finished: " + stats.spins + " spins, net " + (stats.totalPayout - stats.totalBet >= 0 ? "+" : "") + fmt(stats.totalPayout - stats.totalBet) + " demo credits.";
+            showAutoSummary(stats, reason);
+          }
+
+          function next() {
+            if (autoStopRequested) { finish("Auto spin stopped by player."); return; }
+            if (stats.spins >= target) { finish("Auto spin complete."); return; }
+            spinOnce(function (result) {
+              if (!result) { finish("Auto spin stopped because the demo balance was too low."); return; }
+              stats.spins++;
+              stats.totalBet += result.bet;
+              stats.totalPayout += result.payout;
+              if (result.payout > 0) stats.wins++;
+              if (result.payout > stats.biggestWin) stats.biggestWin = result.payout;
+              autoStatusEl.textContent = "Auto spin " + stats.spins + " of " + target + " · net " + (stats.totalPayout - stats.totalBet >= 0 ? "+" : "") + fmt(stats.totalPayout - stats.totalBet) + ".";
+              window.setTimeout(next, 260);
+            });
+          }
+          next();
+        });
+
+        summaryClose.addEventListener("click", function () {
+          if (summaryDialog && summaryDialog.open) summaryDialog.close();
         });
 
         resetButton.addEventListener("click", function () {
-          if (spinning) return;
+          if (spinning || autoRunning) return;
           balance = START_BALANCE;
           pool = START_POOL;
           setGrid(initialGrid);
           resultEl.className = "result";
           resultEl.innerHTML = "<strong>Demo reset.</strong> Real play opens only after the bankroll is funded.";
+          autoStatusEl.textContent = "";
           render();
         });
 
