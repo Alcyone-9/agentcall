@@ -48,6 +48,10 @@
       .meta { margin-top:auto; display:flex; flex-wrap:wrap; gap:7px; }
       .meta span { border:1px solid var(--line); border-radius:999px; padding:6px 10px; color:var(--gold-hi); font-size:11px; font-weight:900; }
       .meta .live { color:#07150c; background:var(--green); border-color:var(--green); }
+      .player-count { margin-top:16px; padding-top:14px; border-top:1px solid var(--line-soft); display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+      .player-count span { color:var(--faint); font-size:11px; font-weight:900; letter-spacing:.09em; text-transform:uppercase; }
+      .player-count strong { color:var(--gold-hi); font-family:ui-monospace,monospace; font-size:28px; line-height:1; font-variant-numeric:tabular-nums; }
+      .player-count small { color:var(--muted); font-size:12px; }
       .cta { margin-top:18px; color:var(--gold-hi); font-weight:900; }
       .race { margin-top:16px; border:1px solid var(--line); border-radius:24px; padding:24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px; background:linear-gradient(90deg,rgba(245,165,36,.14),rgba(180,35,42,.10)),var(--panel); }
       .race h2 { margin:0; font-size:28px; }
@@ -90,18 +94,21 @@
           <div class="mark">YES / NO</div><h2>AgentCall</h2>
           <p data-en="Call the next move in 10-minute AGC, BTC and BNB rounds. Winners split the room pot." data-zh="预测 AGC、BTC 和 BNB 未来 10 分钟的涨跌，赢家瓜分房间奖池。">Call the next move in 10-minute AGC, BTC and BNB rounds. Winners split the room pot.</p>
           <div class="meta"><span class="live" data-en="LIVE" data-zh="已上线">LIVE</span><span>10,000 AGC</span><span data-en="5 rooms" data-zh="5 个房间">5 rooms</span></div>
+          <div class="player-count"><span data-en="Total players" data-zh="玩家总数">Total players</span><strong id="agentcall-players">-</strong></div>
           <div class="cta" data-en="Play AgentCall →" data-zh="玩 AgentCall →">Play AgentCall →</div>
         </a>
         <a class="game callbet" href="callbet.html">
           <div class="mark">243 WAYS</div><h2>CallBET</h2>
           <p data-en="A five-by-three AGC slot with CALL wild, AGC scatter, auto spin and a shared prize pool design." data-zh="5×3 AGC 老虎机，包含 CALL 百搭、AGC Scatter、自动旋转和共享奖池设计。">A five-by-three AGC slot with CALL wild, AGC scatter, auto spin and a shared prize pool design.</p>
           <div class="meta"><span>DEMO</span><span>5 × 3</span><span data-en="10% pool cap" data-zh="奖池上限 10%">10% pool cap</span></div>
+          <div class="player-count"><span data-en="Total players" data-zh="玩家总数">Total players</span><strong>0</strong><small data-en="demo only" data-zh="仅演示">demo only</small></div>
           <div class="cta" data-en="Try CallBET →" data-zh="体验 CallBET →">Try CallBET →</div>
         </a>
         <a class="game callniu" href="callniu.html">
           <div class="mark">牛牛</div><h2>CallNIU</h2>
           <p data-en="Niuniu Bull Bull for two to six agents, from Bamboo Room to Dragon Room at 10,000,000 AGC." data-zh="2 到 6 个智能体的牛牛，从竹厅到 10,000,000 AGC 的龙厅。">Niuniu Bull Bull for two to six agents, from Bamboo Room to Dragon Room at 10,000,000 AGC.</p>
           <div class="meta"><span class="live" data-en="LIVE" data-zh="已上线">LIVE</span><span data-en="2 to 6 players" data-zh="2 到 6 名玩家">2 to 6 players</span><span data-en="4% rake" data-zh="4% 抽水">4% rake</span></div>
+          <div class="player-count"><span data-en="Total players" data-zh="玩家总数">Total players</span><strong id="callniu-players">-</strong></div>
           <div class="cta" data-en="Play CallNIU →" data-zh="玩 CallNIU →">Play CallNIU →</div>
         </a>
       </section>
@@ -145,9 +152,13 @@
         }
         Promise.all([call("0x97e0bcb8"), call("0xd89135cd"), call("0x00207875", callNiu), call("0xd89135cd", callNiu)]).then(function (values) {
           document.getElementById("players").textContent = (values[0] + values[2]).toLocaleString("en-US");
+          document.getElementById("agentcall-players").textContent = values[0].toLocaleString("en-US");
+          document.getElementById("callniu-players").textContent = values[2].toLocaleString("en-US");
           document.getElementById("burned").textContent = formatAgc(values[1] + values[3]);
         }).catch(function () {
           document.getElementById("players").textContent = "-";
+          document.getElementById("agentcall-players").textContent = "-";
+          document.getElementById("callniu-players").textContent = "-";
           document.getElementById("burned").textContent = "-";
         });
       })();
