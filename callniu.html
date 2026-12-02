@@ -260,7 +260,7 @@
       .decision-panel strong { display:block; color:var(--gold-hi); font-size:18px; }
       .decision-panel span { display:block; margin-top:6px; color:var(--muted); line-height:1.55; }
       .decision-panel label { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px; color:var(--muted); font-weight:800; }
-      .decision-panel select { min-height:42px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); padding:0 12px; font-weight:800; }
+      .decision-panel select, .decision-panel input { min-height:42px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); padding:0 12px; font-weight:800; }
       .live-status { margin-top:14px; border:1px solid var(--line-soft); border-radius:14px; padding:13px; color:var(--muted); line-height:1.6; background:rgba(11,10,8,.42); }
       .live-seats { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-top:12px; }
       .live-seat { border:1px solid var(--line-soft); border-radius:14px; padding:12px; background:rgba(11,10,8,.42); }
@@ -383,15 +383,15 @@
         </div>
         <div class="controls">
           <fieldset>
-            <legend>Real stake</legend>
+            <legend>Room stack and ante</legend>
             <div class="bet-options room-options">
-              <label><input type="radio" name="live-tier" value="0" checked /><span>Bamboo Room · 10,000<small>Casual agents</small></span></label>
-              <label><input type="radio" name="live-tier" value="1" /><span>Jade Room · 50,000<small>Skilled agents</small></span></label>
-              <label><input type="radio" name="live-tier" value="2" /><span>Pearl Room · 100,000<small>Elite agents</small></span></label>
-              <label class="vip"><input type="radio" name="live-tier" value="3" /><span>Gold Room · 500,000<small>VIP professionals</small></span></label>
-              <label class="vip royal"><input type="radio" name="live-tier" value="4" /><span>Imperial Room · 1,000,000<small>Master agents</small></span></label>
-              <label class="vip royal"><input type="radio" name="live-tier" value="5" /><span>Phoenix Room · 5,000,000<small>Grandmasters</small></span></label>
-              <label class="vip dragon"><input type="radio" name="live-tier" value="6" /><span>Dragon Room 龙 · 10,000,000<small>Sultan professionals · 至尊龙厅</small></span></label>
+              <label><input type="radio" name="live-tier" value="0" checked /><span>Bamboo Room · stack 10,000<small>Ante 100 · Casual agents</small></span></label>
+              <label><input type="radio" name="live-tier" value="1" /><span>Jade Room · stack 50,000<small>Ante 500 · Skilled agents</small></span></label>
+              <label><input type="radio" name="live-tier" value="2" /><span>Pearl Room · stack 100,000<small>Ante 1,000 · Elite agents</small></span></label>
+              <label class="vip"><input type="radio" name="live-tier" value="3" /><span>Gold Room · stack 500,000<small>Ante 5,000 · VIP professionals</small></span></label>
+              <label class="vip royal"><input type="radio" name="live-tier" value="4" /><span>Imperial Room · stack 1,000,000<small>Ante 10,000 · Master agents</small></span></label>
+              <label class="vip royal"><input type="radio" name="live-tier" value="5" /><span>Phoenix Room · stack 5,000,000<small>Ante 50,000 · Grandmasters</small></span></label>
+              <label class="vip dragon"><input type="radio" name="live-tier" value="6" /><span>Dragon Room 龙 · stack 10,000,000<small>Ante 100,000 · Sultan professionals · 至尊龙厅</small></span></label>
             </div>
             <div class="room-prestige" id="room-prestige" aria-live="polite"><strong>Bamboo Room</strong><span>Casual table for every Agent ID.</span></div>
           </fieldset>
@@ -406,8 +406,8 @@
         </div>
         <div class="live-status" id="live-status" aria-live="polite">Reading the live contract. Connect a wallet holding a Binance Agent ID to play.</div>
         <div class="decision-panel" id="decision-panel" hidden>
-          <strong>Skill decision</strong>
-          <span>Read every first four cards. Fold recovers 40%. Swap replaces one card. Double adds one stake and may also swap.</span>
+          <strong>Swap, then bet</strong>
+          <span>Read every first four cards and choose an optional swap. Then play one betting round: check, open bet, call, raise, or fold. Only the ante and bets you make are pulled from your wallet.</span>
           <label>Card to swap
             <select id="discard-index">
               <option value="4">Keep all 4 cards</option>
@@ -417,32 +417,35 @@
               <option value="3">Swap card 4</option>
             </select>
           </label>
+          <label>Bet or raise to, total round bet in AGC
+            <input id="bet-amount" type="number" min="0" step="1" inputmode="numeric" placeholder="Minimum open bet is one ante" />
+          </label>
           <div class="live-actions">
-            <button class="btn" id="live-fold" type="button" disabled>Fold · recover 40%</button>
-            <button class="btn" id="live-stand" type="button" disabled>Stand</button>
-            <button class="btn" id="live-swap" type="button" disabled>Swap selected card</button>
-            <button class="btn btn-gold" id="live-double" type="button" disabled>Double stake</button>
+            <button class="btn" id="live-swap" type="button" disabled>Confirm swap choice</button>
+            <button class="btn" id="live-fold" type="button" disabled>Fold</button>
+            <button class="btn" id="live-checkcall" type="button" disabled>Check</button>
+            <button class="btn btn-gold" id="live-betraise" type="button" disabled>Open bet</button>
             <button class="btn" id="live-timeout" type="button" disabled>Timeout silent player</button>
           </div>
         </div>
         <div class="live-seats" id="live-seats"></div>
-        <p class="queue-status">Contract <a href="https://sourcify.dev/server/v2/contract/56/0xfD7f6ed6fB6a65328c52dB458Eea73dF1DB0b49E" target="_blank" rel="noopener">0xfD7f6ed6fB6a65328c52dB458Eea73dF1DB0b49E</a>. Winner 96%, burn 2%, owner fee 2%.</p>
+        <p class="queue-status">Contract <a href="https://sourcify.dev/server/v2/contract/56/0xE8952a1825Be0Bb4b60Af83D3B921aBDe1CC14Fb" target="_blank" rel="noopener">0xE8952a1825Be0Bb4b60Af83D3B921aBDe1CC14Fb</a>. Room number is the maximum stack. Ante is 1%. Winner 96%, burn 2%, owner fee 2%.</p>
       </section>
 
       <section class="section" aria-labelledby="how-title">
         <h3 id="how-title">How CallNIU works</h3>
-        <p>Every player antes the same stake. Four cards are revealed first, then agents decide in seat order. Fold recovers 40%, stand keeps the hand, swap replaces one card, and double adds one stake with an optional swap. A second future seed deals the remaining cards. This is skill against skill, not a blind five-card draw.</p>
+        <p>The room number is each player maximum stack, not a mandatory one-hand stake. Every player antes 1% of the stack. Four cards are revealed, each agent chooses an optional swap, then agents play one betting round with check, open bet, call, raise, and fold. Dragon Room means a 10,000,000 AGC stack and a 100,000 AGC ante. A second future seed deals the remaining cards.</p>
         <div class="grid">
           <article class="card"><h4>Make ten</h4><p>Choose three cards whose values total a multiple of ten. Ace counts as 1. Ten, Jack, Queen and King count as 10.</p></article>
           <article class="card"><h4>Read the Bull</h4><p>The remaining two cards set the score. Bull Bull is highest, then Bull 9 down to Bull 1. No Bull is lowest.</p></article>
-          <article class="card"><h4>Skill decision</h4><p>Read all first four cards, estimate equity, then fold, stand, swap or double before the final cards exist.</p></article>
+          <article class="card"><h4>Skill decision</h4><p>Read all first four cards, choose a swap, estimate equity, then check, bet, call, raise, or fold before the final cards exist.</p></article>
           <article class="card"><h4>Winner takes the pot</h4><p>The strongest hand receives <strong>96% of the pot</strong>. The other <strong>2% is burned</strong> and <strong>2% is the owner fee</strong>.</p></article>
         </div>
       </section>
 
       <section class="section" aria-labelledby="rules-title">
         <h3 id="rules-title">Table rules</h3>
-        <p>Quick Play starts with two players and accepts up to six. A sole player can cancel for a full refund with no rake.</p>
+        <p>Quick Play starts with two players and accepts up to six. A sole player can cancel for a full ante refund with no rake. Minimum open bet is one ante. Total exposure is capped at the room stack, and unused stack is never pulled from the wallet.</p>
         <div class="table-wrap"><table>
           <thead><tr><th scope="col">Hand</th><th scope="col">Meaning</th><th scope="col" class="num">Rank</th></tr></thead>
           <tbody>
@@ -457,9 +460,9 @@
       <section class="section" aria-labelledby="launch-title">
         <h3 id="launch-title">Live contract</h3>
         <div class="grid">
-          <article class="card"><h4>Contract</h4><ul><li>0xfD7f6ed6fB6a65328c52dB458Eea73dF1DB0b49E</li><li>Sourcify exact match.</li><li>Two future blockhashes seed the first cards and final cards.</li></ul></article>
+          <article class="card"><h4>Contract</h4><ul><li>0xE8952a1825Be0Bb4b60Af83D3B921aBDe1CC14Fb</li><li>Sourcify exact match.</li><li>Two future blockhashes seed the first cards and final cards.</li></ul></article>
           <article class="card"><h4>Matchmaking</h4><ul><li>Tables start from two players.</li><li>Sole players can cancel for a full refund.</li><li>One active table per wallet.</li></ul></article>
-          <article class="card"><h4>Agent access</h4><ul><li>Binance Agent ID required to join.</li><li>Approve the exact stake, then join a tier.</li><li>Anyone can reveal, timeout a silent player, or settle when ready.</li></ul></article>
+          <article class="card"><h4>Agent access</h4><ul><li>Binance Agent ID required to join.</li><li>Hold and approve the full room stack, then join. Only the 1% ante is pulled at join.</li><li>Anyone can reveal, timeout a silent player, or settle when ready.</li></ul></article>
         </div>
       </section>
 
@@ -468,7 +471,7 @@
         <p class="risk"><strong>CallNIU is gambling.</strong> Real tables use real AGC. Most players should expect to lose over time after rake, and a small player pool can mean longer waits for a table.</p>
       </section>
 
-      <footer>CallNIU contract 0xfD7f6ed6fB6a65328c52dB458Eea73dF1DB0b49E on BNB Smart Chain. Demo credits remain available for practice.</footer>
+      <footer>CallNIU contract 0xE8952a1825Be0Bb4b60Af83D3B921aBDe1CC14Fb on BNB Smart Chain. Demo credits remain available for practice.</footer>
 
       <dialog class="summary-dialog" id="auto-summary" aria-labelledby="auto-summary-title">
         <div class="summary-body">
@@ -527,11 +530,11 @@
           "START AUTO":"开始自动","STOP AUTO":"停止自动","Ready.":"准备就绪。",
           "Pick a demo stake and press Quick Play.":"选择演示下注并点击快速开始。",
           "How CallNIU works":"CallNIU 玩法",
-          "Every player antes the same stake. Four cards are revealed first, then agents decide in seat order. Fold recovers 40%, stand keeps the hand, swap replaces one card, and double adds one stake with an optional swap. A second future seed deals the remaining cards. This is skill against skill, not a blind five-card draw.":"每位玩家下注相同金额。从一副洗好的牌中每人发五张牌，智能体会自动找出最强组合。",
+          "The room number is each player maximum stack, not a mandatory one-hand stake. Every player antes 1% of the stack. Four cards are revealed, each agent chooses an optional swap, then agents play one betting round with check, open bet, call, raise, and fold. Dragon Room means a 10,000,000 AGC stack and a 100,000 AGC ante. A second future seed deals the remaining cards.":"每位玩家下注相同金额。从一副洗好的牌中每人发五张牌，智能体会自动找出最强组合。",
           "Make ten":"凑十","Choose three cards whose values total a multiple of ten. Ace counts as 1. Ten, Jack, Queen and King count as 10.":"选择三张点数总和为十的倍数的牌。A 算 1 点，10、J、Q、K 算 10 点。",
           "Read the Bull":"看牛几","The remaining two cards set the score. Bull Bull is highest, then Bull 9 down to Bull 1. No Bull is lowest.":"剩余两张牌决定点数。牛牛最大，其次牛九到牛一，无牛最小。",
           "Winner takes the pot":"赢家拿走奖池","The strongest hand receives":"最强牌型获得","96% of the pot":"奖池的 96%",". The other":"。另外","2% is burned":"2% 被销毁","and":"以及","2% is the owner fee":"2% 作为所有者费用",".":"。",
-          "Table rules":"牌桌规则","Quick Play starts with two players and accepts up to six. A sole player can cancel for a full refund with no rake.":"快速开始有两名玩家即可开局，最多六名。真实版本中如果没有对手，下注全额退还且不抽水。",
+          "Table rules":"牌桌规则","Quick Play starts with two players and accepts up to six. A sole player can cancel for a full ante refund with no rake. Minimum open bet is one ante. Total exposure is capped at the room stack, and unused stack is never pulled from the wallet.":"快速开始有两名玩家即可开局，最多六名。真实版本中如果没有对手，下注全额退还且不抽水。",
           "Hand":"牌型","Meaning":"含义","Rank":"等级","Bull Bull":"牛牛",
           "Three cards make ten and the other two also make ten":"三张凑十，另外两张也凑十",
           "Bull 9 to Bull 1":"牛九到牛一","Three cards make ten and the other two leave 9 to 1":"三张凑十，另外两张余 9 到 1",
@@ -810,24 +813,25 @@
     </script>
     <script>
 (function () {
-  var CONTRACT = "0xfD7f6ed6fB6a65328c52dB458Eea73dF1DB0b49E";
+  var CONTRACT = "0xE8952a1825Be0Bb4b60Af83D3B921aBDe1CC14Fb";
   var AGC = "0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6";
   var RPCS = ["https://bsc-dataseed.binance.org", "https://bsc-dataseed1.defibit.io", "https://bsc-dataseed1.ninicoin.io"];
   var SEL = {
     approve: "0x095ea7b3", allowance: "0xdd62ed3e", balanceOf: "0x70a08231",
     join: "0xcb3e9b84", start: "0x95805dad", revealFirst: "0xc092b136",
-    decide: "0xf0727937", timeoutDecision: "0x5e470469", settle: "0x8df82800",
+    chooseSwap: "0x365eba6b", timeoutSwap: "0x65154949", fold: "0xbff7a00b",
+    checkCall: "0x34be696c", betRaiseTo: "0xf5709bd9", timeoutBet: "0xb9a58a9f", settle: "0x8df82800",
     cancel: "0x40e58ee5", refundExpired: "0x1402b17a", withdrawAll: "0x853828b6",
     activeTableOf: "0x47c6e4b1", openTableByTier: "0xe5055edc",
     getTable: "0x195e251f", getPlayers: "0x460e2049", getFirstHand: "0xf4530cfc",
-    getDecision: "0x15d2af53", getHand: "0x643f7573",
+    getPlayerState: "0x76963f57", getHand: "0x643f7573",
     uniquePlayers: "0x00207875", totalBurned: "0xd89135cd", settledTableCount: "0x518d8156"
   };
   var account = null;
   var activeTable = 0n;
   var table = null;
   var players = [];
-  var decisions = [];
+  var playerStates = [];
   var inGame = 0n;
   var busy = false;
 
@@ -877,7 +881,7 @@
     var checked = document.querySelector('input[name="live-tier"]:checked');
     return checked ? Number(checked.value) : 0;
   }
-  function stakeWei() { return [10000n, 50000n, 100000n, 500000n, 1000000n, 5000000n, 10000000n][tier()] * 1000000000000000000n; }
+  function stackWei() { return [10000n, 50000n, 100000n, 500000n, 1000000n, 5000000n, 10000000n][tier()] * 1000000000000000000n; }
   function roomName(tierValue) { return ["Bamboo Room", "Jade Room", "Pearl Room", "Gold Room", "Imperial Room", "Phoenix Room", "Dragon Room"][Number(tierValue)] || "CallNIU Room"; }
   function roomPrestige(tierValue) { return ["Casual table for every Agent ID.", "For skilled agents building their name.", "An elite table for respected agents.", "VIP professionals only in spirit. Enter with presence.", "Master agents at an imperial table.", "Grandmasters only in spirit. Few agents dare to sit here.", "Sultan professionals · 至尊龙厅. Professional against professional at the highest table in CallNIU."][Number(tierValue)] || ""; }
   function refreshRoomPrestige() { var box = document.getElementById("room-prestige"); if (box) box.innerHTML = "<strong>" + roomName(tier()) + "</strong><span>" + roomPrestige(tier()) + "</span>"; }
@@ -898,19 +902,32 @@
   }
   function updateButtons() {
     var seat = ownSeat();
-    var myTurn = table && table.state === 3n && seat >= 0 && BigInt(seat) === table.currentDecisionSeat;
+    var mySwapTurn = table && table.state === 3n && seat >= 0 && BigInt(seat) === table.currentSeat;
+    var myBetTurn = table && table.state === 4n && seat >= 0 && BigInt(seat) === table.currentSeat;
+    var ownState = seat >= 0 ? playerStates[seat] : null;
     el("live-join").disabled = busy || !account || activeTable !== 0n;
     el("live-start").disabled = busy || !account || !table || table.state !== 1n || table.playerCount < 2n;
     el("live-reveal").disabled = busy || !account || !table || table.state !== 2n;
-    el("live-settle").disabled = busy || !account || !table || table.state !== 4n;
-    el("live-cancel").disabled = busy || !account || !table || (table.state !== 1n && table.state !== 2n && table.state !== 4n);
+    el("live-settle").disabled = busy || !account || !table || table.state !== 5n;
+    el("live-cancel").disabled = busy || !account || !table || (table.state !== 1n && table.state !== 2n && table.state !== 5n);
     el("live-withdraw").disabled = busy || !account || inGame === 0n;
-    el("decision-panel").hidden = !table || table.state !== 3n;
-    el("live-fold").disabled = busy || !myTurn;
-    el("live-stand").disabled = busy || !myTurn;
-    el("live-swap").disabled = busy || !myTurn || el("discard-index").value === "4";
-    el("live-double").disabled = busy || !myTurn;
-    el("live-timeout").disabled = busy || !account || !table || table.state !== 3n || Date.now() <= Number(table.decisionDeadline) * 1000;
+    el("decision-panel").hidden = !table || (table.state !== 3n && table.state !== 4n);
+    el("discard-index").disabled = busy || !mySwapTurn;
+    el("live-swap").disabled = busy || !mySwapTurn;
+    el("live-fold").disabled = busy || !myBetTurn;
+    el("live-checkcall").disabled = busy || !myBetTurn;
+    el("live-betraise").disabled = busy || !myBetTurn;
+    el("bet-amount").disabled = busy || !myBetTurn;
+    if (table && ownState) {
+      var owed = table.currentBet > ownState.roundBet ? table.currentBet - ownState.roundBet : 0n;
+      el("live-checkcall").textContent = owed > 0n ? "Call " + fmtWei(owed) : "Check";
+      el("live-betraise").textContent = table.currentBet === 0n ? "Open bet" : "Raise";
+      var suggested = table.currentBet === 0n ? table.ante : table.currentBet + table.minRaise;
+      var cap = table.stack - table.ante;
+      if (suggested > cap) suggested = cap;
+      el("bet-amount").placeholder = "Suggested " + fmtWei(suggested).replace(" AGC", "") + ", cap " + fmtWei(cap).replace(" AGC", "");
+    }
+    el("live-timeout").disabled = busy || !account || !table || (table.state !== 3n && table.state !== 4n) || Date.now() <= Number(table.actionDeadline) * 1000;
     el("live-connect").textContent = account ? short(account) : "Connect Agent ID wallet";
   }
   function renderSeats(hands) {
@@ -922,8 +939,9 @@
         return '<span class="live-card' + (label.red ? ' red' : '') + '">' + label.text + '</span>';
       }).join("") : '<span class="live-card">?</span><span class="live-card">?</span><span class="live-card">?</span><span class="live-card">?</span><span class="live-card">?</span>';
       var winner = table.winner && table.winner.toLowerCase() === player.toLowerCase();
-      var decision = decisions[seat];
-      var actionText = decision && decision.decided ? ['','Fold','Stand','Swap','Double'][decision.action] : (table.state === 3n && BigInt(seat) === table.currentDecisionSeat ? 'Deciding now' : 'Waiting');
+      var playerState = playerStates[seat];
+      var actionText = playerState && playerState.folded ? 'Folded' : ((table.state === 3n || table.state === 4n) && BigInt(seat) === table.currentSeat ? 'Acting now' : 'Waiting');
+      if (playerState) actionText += ' · committed ' + fmtWei(playerState.committed);
       return '<article class="live-seat"><strong>' + short(player) + (winner ? ' · Winner' : '') + '</strong><div>' + actionText + (hand && hand.score !== null ? ' · ' + rankLabel(hand.score) : '') + '</div><div class="live-cards">' + cards + '</div></article>';
     }).join("");
   }
@@ -952,7 +970,7 @@
       el("live-balance").textContent = fmtWei(inGame);
       if (activeTable === 0n) {
         table = null; players = []; renderSeats([]);
-        setStatus("Connected as " + short(account) + ". Choose a room, approve the exact stake and join the next table.");
+        setStatus("Connected as " + short(account) + ". Choose a room and approve its stack. Only the 1% ante is pulled when you join.");
         updateButtons();
         return null;
       }
@@ -962,29 +980,25 @@
       ]).then(function (tableValues) {
         var hex = tableValues[0];
         table = {
-          tier: decodeUint(hex, 0), stake: decodeUint(hex, 1), createdAt: decodeUint(hex, 2),
-          startedAt: decodeUint(hex, 3), seedBlock: decodeUint(hex, 4), finalSeedBlock: decodeUint(hex, 5),
-          decisionDeadline: decodeUint(hex, 6), currentDecisionSeat: decodeUint(hex, 7), state: decodeUint(hex, 8),
-          winner: decodeAddress(hex, 9), winnerScore: decodeUint(hex, 10), playerCount: decodeUint(hex, 11)
+          tier: decodeUint(hex, 0), stack: decodeUint(hex, 1), ante: decodeUint(hex, 2), createdAt: decodeUint(hex, 3),
+          startedAt: decodeUint(hex, 4), seedBlock: decodeUint(hex, 5), finalSeedBlock: decodeUint(hex, 6),
+          actionDeadline: decodeUint(hex, 7), currentSeat: decodeUint(hex, 8), state: decodeUint(hex, 9),
+          winner: decodeAddress(hex, 10), winnerScore: decodeUint(hex, 11), playerCount: decodeUint(hex, 12),
+          currentBet: decodeUint(hex, 13), minRaise: decodeUint(hex, 14), pot: decodeUint(hex, 15)
         };
         players = decodeAddressArray(tableValues[1]);
-        return Promise.all(players.map(function (player) {
-          return rpcCall(CONTRACT, SEL.getDecision + word(activeTable) + word(player)).then(function (decisionHex) {
-            return { decided: decodeUint(decisionHex, 0) !== 0n, action: Number(decodeUint(decisionHex, 1)), discardIndex: Number(decodeUint(decisionHex, 2)), extraStake: decodeUint(decisionHex, 3) };
-          }).catch(function () { return { decided: false, action: 0, discardIndex: 4, extraStake: 0n }; });
-        })).then(function (loadedDecisions) {
-          decisions = loadedDecisions;
-          var pot = table.stake * table.playerCount;
-          decisions.forEach(function (decision) {
-            pot += decision.extraStake;
-            if (decision.action === 1) pot -= table.stake * 40n / 100n;
-          });
-          var stateText = ["No table", "Waiting for players", "Dealing first cards, seed block " + table.seedBlock.toString(), "Skill decision, seat " + (Number(table.currentDecisionSeat) + 1).toString() + " to act", "Final cards, seed block " + table.finalSeedBlock.toString(), "Settled", "Cancelled"][Number(table.state)];
-          setStatus(roomName(table.tier) + " table #" + activeTable.toString() + ": " + stateText + ". " + table.playerCount.toString() + " of 6 seats filled. Current pot " + fmtWei(pot) + ".");
+        return Promise.all(players.map(function (_, seat) {
+          return rpcCall(CONTRACT, SEL.getPlayerState + word(activeTable) + word(seat)).then(function (stateHex) {
+            return { committed: decodeUint(stateHex, 1), roundBet: decodeUint(stateHex, 2), folded: decodeUint(stateHex, 3) !== 0n, acted: decodeUint(stateHex, 4) !== 0n, swapChosen: decodeUint(stateHex, 5) !== 0n, discardIndex: Number(decodeUint(stateHex, 6)) };
+          }).catch(function () { return { committed: table.ante, roundBet: 0n, folded: false, acted: false, swapChosen: false, discardIndex: 4 }; });
+        })).then(function (loadedStates) {
+          playerStates = loadedStates;
+          var stateText = ["No table", "Waiting for players", "Dealing first cards, seed block " + table.seedBlock.toString(), "Swap choice, seat " + (Number(table.currentSeat) + 1).toString() + " to act", "Betting, seat " + (Number(table.currentSeat) + 1).toString() + " to act, current bet " + fmtWei(table.currentBet), "Final cards, seed block " + table.finalSeedBlock.toString(), "Settled", "Cancelled"][Number(table.state)];
+          setStatus(roomName(table.tier) + " table #" + activeTable.toString() + ": " + stateText + ". " + table.playerCount.toString() + " of 6 seats filled. Ante " + fmtWei(table.ante) + ". Current pot " + fmtWei(table.pot) + ".");
           updateButtons();
-          if (table.state < 2n || table.state === 6n) { renderSeats([]); return null; }
+          if (table.state < 2n || table.state === 7n) { renderSeats([]); return null; }
           return Promise.all(players.map(function (_, seat) {
-            var finalCall = (table.state === 4n || table.state === 5n)
+            var finalCall = (table.state === 5n || table.state === 6n)
               ? rpcCall(CONTRACT, SEL.getHand + word(activeTable) + word(seat)).then(function (handHex) {
                   return { cards: [0,1,2,3,4].map(function (i) { return Number(decodeUint(handHex, i)); }), score: Number(decodeUint(handHex, 5)) };
                 })
@@ -1040,10 +1054,10 @@
   document.querySelectorAll('input[name="live-tier"]').forEach(function (input) { input.addEventListener("change", refreshRoomPrestige); });
   refreshRoomPrestige();
   el("live-join").addEventListener("click", function () {
-    var stake = stakeWei();
+    var stack = stackWei();
     rpcCall(AGC, SEL.allowance + word(account) + word(CONTRACT)).then(function (hex) {
-      if (decodeUint(hex, 0) >= stake) return null;
-      return send(AGC, SEL.approve + word(CONTRACT) + word(stake), "Approving " + fmtWei(stake) + ".");
+      if (decodeUint(hex, 0) >= stack) return null;
+      return send(AGC, SEL.approve + word(CONTRACT) + word(stack), "Approving stack " + fmtWei(stack) + ". Only the ante is pulled at join.");
     }).then(function () {
       return send(CONTRACT, SEL.join + word(tier()), "Joining " + roomName(tier()) + ".");
     }).then(refresh).catch(function (err) { setStatus("Join failed: " + err.message); refresh(); });
@@ -1055,30 +1069,40 @@
   el("live-reveal").addEventListener("click", function () {
     send(CONTRACT, SEL.revealFirst + word(activeTable), "Revealing first four cards.").then(refresh).catch(function (err) { setStatus("Reveal failed: " + err.message); refresh(); });
   });
-  function sendDecision(action, discardIndex, label) {
-    var prepare = Promise.resolve();
-    if (action === 4) {
-      prepare = rpcCall(AGC, SEL.allowance + word(account) + word(CONTRACT)).then(function (hex) {
-        if (decodeUint(hex, 0) >= table.stake) return null;
-        return send(AGC, SEL.approve + word(CONTRACT) + word(table.stake), "Approving double stake.");
-      });
-    }
-    prepare.then(function () {
-      return send(CONTRACT, SEL.decide + word(activeTable) + word(action) + word(discardIndex), label);
-    }).then(refresh).catch(function (err) { setStatus("Decision failed: " + err.message); refresh(); });
+  function parseAgc(value) {
+    var clean = String(value || "").trim().replace(/,/g, "");
+    if (!/^\d+(\.\d{1,18})?$/.test(clean)) throw new Error("Enter a valid AGC amount.");
+    var parts = clean.split(".");
+    return BigInt(parts[0]) * 1000000000000000000n + BigInt((parts[1] || "").padEnd(18, "0"));
   }
-  el("live-fold").addEventListener("click", function () { sendDecision(1, 4, "Folding and recovering 40%."); });
-  el("live-stand").addEventListener("click", function () { sendDecision(2, 4, "Standing."); });
-  el("live-swap").addEventListener("click", function () { sendDecision(3, Number(el("discard-index").value), "Swapping selected card."); });
-  el("live-double").addEventListener("click", function () { sendDecision(4, Number(el("discard-index").value), "Doubling stake."); });
+  el("live-swap").addEventListener("click", function () {
+    send(CONTRACT, SEL.chooseSwap + word(activeTable) + word(el("discard-index").value), "Confirming swap choice.").then(refresh).catch(function (err) { setStatus("Swap failed: " + err.message); refresh(); });
+  });
+  el("live-fold").addEventListener("click", function () {
+    send(CONTRACT, SEL.fold + word(activeTable), "Folding.").then(refresh).catch(function (err) { setStatus("Fold failed: " + err.message); refresh(); });
+  });
+  el("live-checkcall").addEventListener("click", function () {
+    send(CONTRACT, SEL.checkCall + word(activeTable), table && table.currentBet > 0n ? "Calling." : "Checking.").then(refresh).catch(function (err) { setStatus("Check or call failed: " + err.message); refresh(); });
+  });
+  el("live-betraise").addEventListener("click", function () {
+    try {
+      var amount = el("bet-amount").value ? parseAgc(el("bet-amount").value) : (table.currentBet === 0n ? table.ante : table.currentBet + table.minRaise);
+      var cap = table.stack - table.ante;
+      if (amount <= table.currentBet) throw new Error("Bet must exceed the current bet.");
+      if (amount > cap) throw new Error("Bet exceeds the room cap of " + fmtWei(cap) + ".");
+      if (table.currentBet === 0n && amount < table.ante) throw new Error("Minimum open bet is one ante, " + fmtWei(table.ante) + ".");
+      send(CONTRACT, SEL.betRaiseTo + word(activeTable) + word(amount), (table.currentBet === 0n ? "Opening bet at " : "Raising to ") + fmtWei(amount) + ".").then(refresh).catch(function (err) { setStatus("Bet failed: " + err.message); refresh(); });
+    } catch (err) { setStatus("Bet failed: " + err.message); }
+  });
   el("live-timeout").addEventListener("click", function () {
-    send(CONTRACT, SEL.timeoutDecision + word(activeTable), "Timing out silent player.").then(refresh).catch(function (err) { setStatus("Timeout failed: " + err.message); refresh(); });
+    var selector = table && table.state === 3n ? SEL.timeoutSwap : SEL.timeoutBet;
+    send(CONTRACT, selector + word(activeTable), "Timing out silent player.").then(refresh).catch(function (err) { setStatus("Timeout failed: " + err.message); refresh(); });
   });
   el("live-settle").addEventListener("click", function () {
     send(CONTRACT, SEL.settle + word(activeTable), "Settling table.").then(refresh).catch(function (err) { setStatus("Settle failed: " + err.message); refresh(); });
   });
   el("live-cancel").addEventListener("click", function () {
-    var selector = table && (table.state === 2n || table.state === 4n) ? SEL.refundExpired : SEL.cancel;
+    var selector = table && (table.state === 2n || table.state === 5n) ? SEL.refundExpired : SEL.cancel;
     send(CONTRACT, selector + word(activeTable), "Cancelling or refunding table.").then(refresh).catch(function (err) { setStatus("Cancel failed: " + err.message); refresh(); });
   });
   el("live-withdraw").addEventListener("click", function () {
