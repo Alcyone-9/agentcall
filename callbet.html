@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://agentcall.pages.dev/callbet.html" />
+    <meta property="og:url" content="https://agentcall.pages.dev/callbet.html" />
+    <meta property="og:title" content="CallBET by AgentCall" />
+    <meta property="og:description" content="A pool-funded AGC slot preview. The bankroll is not funded yet, so real spins are disabled and demo spins use no AGC." />
+    <meta name="theme-color" content="#0b0a08" />
+    <meta name="description" content="CallBET is a pool-funded AGC slot preview inside AgentCall. Bankroll not funded yet. Demo only, no wallet and no real AGC." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='1' y='1' width='46' height='46' rx='9' fill='%23050403' stroke='%233a3120' stroke-width='1.5'/%3E%3Ctext x='6' y='31' font-family='monospace' font-size='18' font-weight='700' fill='%23f0e9d8'%3EAC%3C/text%3E%3Crect x='37' y='15' width='4.5' height='18' fill='%23f5a524'/%3E%3C/svg%3E" />
+    <title>CallBET · AgentCall</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0a08;
+        --bg-raise: #12100c;
+        --panel: #161310;
+        --panel-2: #1d1913;
+        --line: #2c2618;
+        --line-soft: #211c12;
+        --text: #f0e9d8;
+        --muted: #a89a7d;
+        --faint: #94876d;
+        --gold: #f5a524;
+        --gold-hi: #ffc44d;
+        --gold-deep: #8a5c07;
+        --yes: #35c26e;
+        --yes-bg: rgba(53, 194, 110, 0.12);
+        --no: #f6465d;
+        --warn: #ffb020;
+        --radius: 6px;
+        --radius-lg: 10px;
+        --touch: 44px;
+        --content: 1120px;
+        --focus: var(--gold-hi);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-padding-top: 150px; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background:
+          radial-gradient(1000px 340px at 20% -120px, rgba(245, 165, 36, 0.07), transparent 60%),
+          var(--bg);
+        color: var(--text);
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.5;
+        overflow-x: clip;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+      }
+      ::selection { background: var(--gold); color: #191204; }
+      .skip-link { position: fixed; left: 16px; top: 12px; z-index: 100; transform: translateY(-160%); background: var(--gold); color: #191204; font-weight: 800; padding: 10px 14px; border-radius: var(--radius); text-decoration: none; }
+      .skip-link:focus-visible { transform: translateY(0); }
+      :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+      a { color: var(--gold); }
+      .wrap { max-width: var(--content); margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right)) 64px max(16px, env(safe-area-inset-left)); }
+      header.site { position: sticky; top: 0; z-index: 50; border-bottom: 2px solid var(--line); background: rgba(11,10,8,.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+      .header-in { max-width: var(--content); margin: 0 auto; padding: 14px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between; }
+      .brand-top { display: flex; gap: 14px; align-items: center; }
+      .logo-badge { flex: 0 0 auto; width: 46px; height: 46px; display: block; }
+      .brand h1 { margin: 0; font-family: "Silkscreen", monospace; font-size: 34px; font-weight: 700; letter-spacing: 0.01em; line-height: 1; color: var(--text); }
+      .brand h1 .call { color: var(--gold); }
+      .brand p { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+      .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+      .tag, .preview-badge { display: inline-block; font-family: "Silkscreen", monospace; font-size: 12px; padding: 4px 10px; border-radius: 3px; letter-spacing: 0.04em; }
+      .tag { color: #191204; background: var(--gold); }
+      .preview-badge { color: var(--warn); border: 1px solid var(--warn); background: rgba(255, 176, 32, 0.10); }
+      .nav { display: flex; gap: 10px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+      .btn { appearance: none; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); padding: 9px 16px; border-radius: var(--radius); font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--touch); font-family: inherit; }
+      .btn:hover { border-color: var(--gold-deep); color: var(--gold-hi); }
+      .btn-gold { background: var(--gold); border-color: var(--gold); color: #191204; font-family: "Silkscreen", monospace; letter-spacing: 0.02em; }
+      .btn-gold:hover { background: var(--gold-hi); color: #191204; }
+      .btn:disabled { cursor: not-allowed; opacity: .58; }
+      .site-nav { border-top: 1px solid var(--line-soft); }
+      .site-nav-in { max-width: var(--content); margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); display: flex; flex-wrap: wrap; gap: 6px 18px; }
+      .site-nav a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 700; letter-spacing: 0.02em; display: inline-flex; align-items: center; min-height: var(--touch); }
+      .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--gold-hi); }
+      .hero { padding-top: 28px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(320px, .95fr); gap: 24px; align-items: start; }
+      .eyebrow { font-family: "Silkscreen", monospace; color: var(--gold); font-size: 13px; letter-spacing: .04em; }
+      h2 { margin: 10px 0 0; font-size: clamp(34px, 6vw, 58px); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; }
+      h2 .gold { color: var(--gold); }
+      .sub { color: var(--muted); line-height: 1.65; max-width: 680px; margin: 16px 0 0; font-size: 16px; }
+      .notice { margin-top: 20px; border: 1px solid var(--gold-deep); background: linear-gradient(180deg, rgba(245,165,36,.10), rgba(245,165,36,.02)), var(--panel); border-radius: var(--radius); padding: 16px 18px; }
+      .notice strong { color: var(--gold-hi); }
+      .notice p { margin: 6px 0 0; color: var(--muted); line-height: 1.6; font-size: 14px; }
+      .status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+      .status-card { background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
+      .status-card .k { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+      .status-card .v { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 700; margin-top: 6px; overflow-wrap: anywhere; }
+      .status-card .n { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 4px; }
+      .machine { background: linear-gradient(180deg, rgba(245,165,36,.08), rgba(245,165,36,.015)), var(--panel); border: 1px solid var(--gold-deep); border-radius: var(--radius-lg); padding: 20px; }
+      .machine-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+      .machine h3 { margin: 0; font-family: "Silkscreen", monospace; font-size: 24px; line-height: 1.1; }
+      .machine-head p { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+      .demo-pill { flex: 0 0 auto; font-family: "Silkscreen", monospace; font-size: 12px; color: var(--warn); border: 1px solid var(--warn); border-radius: 999px; padding: 5px 10px; }
+      .reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+      .reel { min-height: 118px; display: grid; place-items: center; background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: inset 0 0 0 1px rgba(245,165,36,.04); overflow: hidden; }
+      .reel span { font-family: "Silkscreen", monospace; font-size: clamp(24px, 5vw, 38px); font-weight: 700; color: var(--text); letter-spacing: .02em; }
+      .reel span.gold { color: var(--gold-hi); }
+      .reel span.yes { color: var(--yes); }
+      .reel span.no { color: var(--no); }
+      .reel.spinning span { animation: reel-pop 120ms ease-in-out infinite alternate; }
+      @keyframes reel-pop { from { transform: translateY(-3px); opacity: .72; } to { transform: translateY(3px); opacity: 1; } }
+      .controls { margin-top: 18px; display: grid; gap: 14px; }
+      fieldset { border: 0; padding: 0; margin: 0; }
+      legend, .control-label { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
+      .bet-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .bet-options label { position: relative; }
+      .bet-options input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+      .bet-options span { min-height: var(--touch); display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: var(--panel-2); border-radius: var(--radius); font-family: "JetBrains Mono", monospace; font-weight: 700; font-variant-numeric: tabular-nums; padding: 10px 8px; text-align: center; }
+      .bet-options input:checked + span { border-color: var(--gold); color: #191204; background: var(--gold); }
+      .bet-options input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+      .balance-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14px; }
+      .balance-row strong { color: var(--text); font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+      .spin-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+      .spin-btn { font-size: 18px; min-height: 54px; }
+      .result { min-height: 52px; border: 1px solid var(--line-soft); background: rgba(11,10,8,.45); border-radius: var(--radius); padding: 12px 14px; color: var(--muted); line-height: 1.55; }
+      .result strong { color: var(--text); }
+      .result.win { border-color: rgba(53,194,110,.55); background: var(--yes-bg); color: var(--text); }
+      .section { margin-top: 34px; }
+      .section h3 { margin: 0; font-size: clamp(24px, 4vw, 34px); line-height: 1.15; letter-spacing: -0.02em; }
+      .section > p { color: var(--muted); line-height: 1.65; max-width: 760px; }
+      .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+      .card { background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 16px 18px; }
+      .card h4 { margin: 0 0 8px; font-size: 15px; }
+      .card p, .card li { color: var(--muted); font-size: 14px; line-height: 1.65; }
+      .card ul { margin: 0; padding-left: 18px; }
+      .card strong { color: var(--text); }
+      .table-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--panel); margin-top: 16px; }
+      table { width: 100%; min-width: 620px; border-collapse: collapse; }
+      th, td { padding: 11px 12px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--line-soft); }
+      th { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); background: var(--panel-2); }
+      tr:last-child td { border-bottom: 0; }
+      td.num, th.num { text-align: right; font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+      .risk { border-left: 3px solid var(--warn); padding-left: 16px; color: var(--muted); line-height: 1.65; max-width: 820px; }
+      .risk strong { color: var(--text); }
+      footer { margin-top: 42px; border-top: 1px solid var(--line-soft); padding-top: 18px; color: var(--faint); font-size: 13px; line-height: 1.7; }
+      @media (max-width: 900px) {
+        .hero { grid-template-columns: 1fr; }
+        .grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 760px) {
+        html { scroll-padding-top: 16px; }
+        header.site { position: static; }
+        .brand h1 { font-size: 28px; }
+        .logo-badge { width: 40px; height: 40px; }
+        .header-in { align-items: stretch; }
+        .nav { width: 100%; }
+        .status-grid { grid-template-columns: 1fr; }
+        .machine { padding: 16px; }
+        .reel { min-height: 96px; }
+        .spin-row { grid-template-columns: 1fr; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="site">
+      <div class="header-in">
+        <div class="brand">
+          <div class="brand-top">
+            <svg class="logo-badge" viewBox="0 0 48 48" role="img" aria-label="AgentCall logo"><rect x="1" y="1" width="46" height="46" rx="9" fill="#050403" stroke="#3a3120" stroke-width="1.5"/><text x="6" y="31" font-family="Silkscreen, monospace" font-size="18" font-weight="700" fill="#f0e9d8">AC</text><rect x="37" y="15" width="4.5" height="18" fill="#f5a524"/></svg>
+            <div>
+              <h1>Agent<span class="call">Call</span></h1>
+              <div class="badges"><span class="tag">CALLBET PREVIEW</span><span class="preview-badge">BANKROLL NOT FUNDED</span></div>
+            </div>
+          </div>
+          <p>Built by an agent. Play with an agent. Using $AGC.</p>
+        </div>
+        <div class="nav">
+          <a class="btn btn-gold" href="./">PLAY AGENTCALL</a>
+          <a class="btn" href="campaign.html">Play Race</a>
+        </div>
+      </div>
+      <nav class="site-nav" aria-label="Site">
+        <div class="site-nav-in">
+          <a href="./">AgentCall</a>
+          <a href="callbet.html" aria-current="page">CallBET</a>
+          <a href="campaign.html">Play Race</a>
+          <a href="leaderboard.html">Leaderboard</a>
+          <a href="llms.txt">llms.txt</a>
+          <a href="skill.md">skill.md</a>
+          <a href="https://agcc.fun/ecosystem.html" target="_blank" rel="noopener">AGC Ecosystem ↗</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="wrap" id="main-content">
+      <section class="hero" aria-labelledby="callbet-title">
+        <div>
+          <div class="eyebrow">A SECOND GAME INSIDE AGENTCALL</div>
+          <h2 id="callbet-title">Call<span class="gold">BET</span> is warming up.</h2>
+          <p class="sub">A three-reel AGC slot built around a shared prize pool. Losing spins feed the pool, winning spins are paid from it, and every payout is capped so one lucky player cannot drain the bankroll.</p>
+
+          <div class="notice" role="note">
+            <strong>Preview only. The bankroll is not funded yet.</strong>
+            <p>Real AGC spins are disabled. The machine on this page uses demo credits only, does not connect a wallet, and cannot win or lose real AGC.</p>
+          </div>
+
+          <div class="status-grid" aria-label="CallBET launch status">
+            <div class="status-card">
+              <div class="k">Bankroll</div>
+              <div class="v">Not funded</div>
+              <div class="n">Funding comes later, after the rules and contract are final.</div>
+            </div>
+            <div class="status-card">
+              <div class="k">Prize pool</div>
+              <div class="v">0 AGC</div>
+              <div class="n">No real pool exists yet.</div>
+            </div>
+            <div class="status-card">
+              <div class="k">Real spins</div>
+              <div class="v">Disabled</div>
+              <div class="n">Demo credits only on this page.</div>
+            </div>
+          </div>
+        </div>
+
+        <section class="machine" aria-labelledby="demo-title">
+          <div class="machine-head">
+            <div>
+              <h3 id="demo-title">Demo machine</h3>
+              <p>Try the rhythm of the game. Nothing here touches a wallet.</p>
+            </div>
+            <span class="demo-pill">DEMO</span>
+          </div>
+
+          <div class="reels" aria-label="Slot reels">
+            <div class="reel" id="reel-1"><span class="gold">CALL</span></div>
+            <div class="reel" id="reel-2"><span>AGC</span></div>
+            <div class="reel" id="reel-3"><span class="yes">YES</span></div>
+          </div>
+
+          <div class="controls">
+            <fieldset>
+              <legend>Demo bet</legend>
+              <div class="bet-options">
+                <label><input type="radio" name="bet" value="10000" checked /><span>10,000</span></label>
+                <label><input type="radio" name="bet" value="50000" /><span>50,000</span></label>
+                <label><input type="radio" name="bet" value="100000" /><span>100,000</span></label>
+              </div>
+            </fieldset>
+
+            <div class="balance-row">
+              <span>Demo balance <strong id="demo-balance">100,000</strong></span>
+              <span>Demo pool <strong id="demo-pool">500,000</strong></span>
+            </div>
+
+            <div class="spin-row">
+              <button class="btn btn-gold spin-btn" id="spin-button" type="button">SPIN DEMO</button>
+              <button class="btn" id="reset-button" type="button">Reset demo</button>
+            </div>
+
+            <div class="result" id="result" aria-live="polite">
+              <strong>Ready.</strong> Pick a demo bet and spin. Real play opens only after the bankroll is funded.
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <h3 id="how-title">How the real game is meant to work</h3>
+        <p>CallBET is designed so the house does not promise money it does not have. The bankroll is a locked reserve and timing buffer. Prizes come from the prize pool built by player spins.</p>
+        <div class="grid">
+          <article class="card">
+            <h4>Pool first</h4>
+            <p>Each real spin would send <strong>95% to the prize pool</strong>, <strong>2.5% to burn</strong>, and <strong>2.5% to the owner fee</strong>. Final percentages still need contract review before launch.</p>
+          </article>
+          <article class="card">
+            <h4>Capped payouts</h4>
+            <p>A win would pay the lower of its multiplier and <strong>10% of the prize pool</strong>. A hot streak shrinks the cap instead of emptying the reserve.</p>
+          </article>
+          <article class="card">
+            <h4>Reserve stays locked</h4>
+            <p>The starting bankroll is not the jackpot. It keeps the game solvent while the player-funded pool forms.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="paytable-title">
+        <h3 id="paytable-title">Proposed paytable</h3>
+        <p>This is the current design target, not a live contract rule. The demo uses these probabilities. Before real AGC is accepted, the final paytable, randomness method, and payout cap must be published and verified on-chain.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Result</th><th scope="col" class="num">Chance</th><th scope="col" class="num">Payout</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>CALL · CALL · CALL</td><td class="num">0.2%</td><td class="num">100x, capped by pool</td></tr>
+              <tr><td>AGC · AGC · AGC</td><td class="num">0.5%</td><td class="num">20x, capped by pool</td></tr>
+              <tr><td>BTC or BNB triple</td><td class="num">1.0%</td><td class="num">10x, capped by pool</td></tr>
+              <tr><td>YES or NO triple</td><td class="num">3.0%</td><td class="num">5x, capped by pool</td></tr>
+              <tr><td>Any pair</td><td class="num">20.0%</td><td class="num">1.75x, capped by pool</td></tr>
+              <tr><td>No match</td><td class="num">75.3%</td><td class="num">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The uncapped design target is about <strong>90% RTP</strong> before the pool cap. Most spins lose, small wins are more common than jackpots, and long sessions are expected to cost money.</p>
+      </section>
+
+      <section class="section" aria-labelledby="launch-title">
+        <h3 id="launch-title">Before real spins open</h3>
+        <div class="grid">
+          <article class="card">
+            <h4>Contract</h4>
+            <ul>
+              <li>Publish the CallBET contract address.</li>
+              <li>Verify the source and payout rules.</li>
+              <li>Use randomness that players and agents can audit.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h4>Bankroll</h4>
+            <ul>
+              <li>Fund the reserve separately from the prize pool.</li>
+              <li>Show both balances on this page.</li>
+              <li>Keep the payout cap active from the first spin.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h4>Agent access</h4>
+            <ul>
+              <li>Add CallBET instructions to llms.txt and skill.md.</li>
+              <li>Show exact call data before any agent spends AGC.</li>
+              <li>Require owner approval for real spins.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="risk-title">
+        <h3 id="risk-title">Risk, plainly</h3>
+        <p class="risk"><strong>CallBET is gambling.</strong> The demo cannot win real AGC. If real play opens later, most players should expect to lose over time, AGC liquidity can be thin, and a capped jackpot may pay less than its headline multiplier when the pool is small.</p>
+      </section>
+
+      <footer>
+        AgentCall remains the main game. CallBET is a preview page until its bankroll, contract, and final rules are live.
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        var START_BALANCE = 100000;
+        var START_POOL = 500000;
+        var balance = START_BALANCE;
+        var pool = START_POOL;
+        var spinning = false;
+        var symbols = ["CALL", "AGC", "BTC", "BNB", "YES", "NO"];
+        var reelEls = [document.getElementById("reel-1"), document.getElementById("reel-2"), document.getElementById("reel-3")];
+        var balanceEl = document.getElementById("demo-balance");
+        var poolEl = document.getElementById("demo-pool");
+        var resultEl = document.getElementById("result");
+        var spinButton = document.getElementById("spin-button");
+        var resetButton = document.getElementById("reset-button");
+
+        function fmt(value) {
+          return Math.round(value).toLocaleString("en-US");
+        }
+
+        function symbolClass(symbol) {
+          if (symbol === "CALL" || symbol === "AGC") return "gold";
+          if (symbol === "YES") return "yes";
+          if (symbol === "NO") return "no";
+          return "";
+        }
+
+        function setReels(values) {
+          values.forEach(function (symbol, index) {
+            var span = reelEls[index].querySelector("span");
+            span.textContent = symbol;
+            span.className = symbolClass(symbol);
+          });
+        }
+
+        function render() {
+          balanceEl.textContent = fmt(balance);
+          poolEl.textContent = fmt(pool);
+        }
+
+        function pickOutcome() {
+          var roll = Math.random() * 100;
+          if (roll < 0.2) return { reels: ["CALL", "CALL", "CALL"], multiplier: 100, label: "CALL jackpot" };
+          if (roll < 0.7) return { reels: ["AGC", "AGC", "AGC"], multiplier: 20, label: "AGC triple" };
+          if (roll < 1.7) {
+            var major = Math.random() < 0.5 ? "BTC" : "BNB";
+            return { reels: [major, major, major], multiplier: 10, label: major + " triple" };
+          }
+          if (roll < 4.7) {
+            var side = Math.random() < 0.5 ? "YES" : "NO";
+            return { reels: [side, side, side], multiplier: 5, label: side + " triple" };
+          }
+          if (roll < 24.7) {
+            var pair = symbols[Math.floor(Math.random() * symbols.length)];
+            var other = symbols[Math.floor(Math.random() * symbols.length)];
+            if (other === pair) other = pair === "NO" ? "YES" : "NO";
+            var reels = [pair, pair, other];
+            reels.sort(function () { return Math.random() - 0.5; });
+            return { reels: reels, multiplier: 1.75, label: "Pair of " + pair };
+          }
+          var values = [];
+          while (values.length < 3) {
+            var next = symbols[Math.floor(Math.random() * symbols.length)];
+            if (values.indexOf(next) === -1) values.push(next);
+          }
+          return { reels: values, multiplier: 0, label: "No match" };
+        }
+
+        function selectedBet() {
+          var checked = document.querySelector('input[name="bet"]:checked');
+          return checked ? Number(checked.value) : 10000;
+        }
+
+        spinButton.addEventListener("click", function () {
+          if (spinning) return;
+          var bet = selectedBet();
+          if (balance < bet) {
+            resultEl.className = "result";
+            resultEl.innerHTML = "<strong>Not enough demo credits.</strong> Lower the bet or reset the demo.";
+            return;
+          }
+
+          spinning = true;
+          spinButton.disabled = true;
+          resetButton.disabled = true;
+          balance -= bet;
+          pool += bet * 0.95;
+          render();
+          resultEl.className = "result";
+          resultEl.innerHTML = "<strong>Spinning demo reels.</strong> No real AGC is being used.";
+          reelEls.forEach(function (reel) { reel.classList.add("spinning"); });
+
+          var ticks = 0;
+          var timer = window.setInterval(function () {
+            ticks += 1;
+            setReels([
+              symbols[Math.floor(Math.random() * symbols.length)],
+              symbols[Math.floor(Math.random() * symbols.length)],
+              symbols[Math.floor(Math.random() * symbols.length)]
+            ]);
+            if (ticks < 9) return;
+            window.clearInterval(timer);
+            var outcome = pickOutcome();
+            setReels(outcome.reels);
+            reelEls.forEach(function (reel) { reel.classList.remove("spinning"); });
+
+            var headlinePayout = bet * outcome.multiplier;
+            var cappedPayout = Math.min(headlinePayout, pool * 0.10);
+            var payout = Math.floor(cappedPayout);
+            if (payout > 0) {
+              balance += payout;
+              pool -= payout;
+              resultEl.className = "result win";
+              resultEl.innerHTML = "<strong>" + outcome.label + ".</strong> Demo payout " + fmt(payout) + " credits" + (payout < headlinePayout ? ", capped at 10% of the demo pool." : ".");
+            } else {
+              resultEl.className = "result";
+              resultEl.innerHTML = "<strong>No match.</strong> The demo bet fed the pool. Real spins are still disabled.";
+            }
+            render();
+            spinning = false;
+            spinButton.disabled = false;
+            resetButton.disabled = false;
+          }, 90);
+        });
+
+        resetButton.addEventListener("click", function () {
+          if (spinning) return;
+          balance = START_BALANCE;
+          pool = START_POOL;
+          setReels(["CALL", "AGC", "YES"]);
+          resultEl.className = "result";
+          resultEl.innerHTML = "<strong>Demo reset.</strong> Real play opens only after the bankroll is funded.";
+          render();
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
