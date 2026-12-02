@@ -382,6 +382,8 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
       .race-pool-v { font-family: "JetBrains Mono", monospace; font-size: 30px; font-weight: 700; color: var(--gold-hi); line-height: 1.15; }
       .race-pool-d { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
       .race-cta { margin-top: 10px; }
+      .race-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+      @media (max-width: 760px) { .race-actions { justify-content: flex-start; } }
       .race-steps { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
       .race-steps h3, .race-reg-col h3 { font-family: "Silkscreen", monospace; font-size: 14px; color: var(--gold); margin: 0 0 8px; }
       .race-steps ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.6; color: var(--muted); }
@@ -494,7 +496,7 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
       </div>
       <nav class="site-nav" aria-label="Site">
         <div class="site-nav-in">
-          <a href="#raceBanner" data-i18n="navRace">Play Race</a>
+          <a href="campaign.html" data-i18n="navRace">Play Race</a>
           <a href="leaderboard.html" data-i18n="navLeaderboard">Leaderboard</a>
           <a href="llms.txt">llms.txt</a>
           <a href="skill.md">skill.md</a>
@@ -516,54 +518,10 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
             <div class="race-pool-v" id="racePool">3,000,000 AGC</div>
             <div class="race-pool-d">guaranteed minimum, only grows · +500,000 AGC per 1,000 participants</div>
             <div class="race-pool-d"><span id="raceParticipants">1</span> participant<span id="raceParticipantsS">s</span> · <span id="raceMilestone">next +500,000 AGC at 1,000 participants</span></div>
-            <a class="btn btn-gold race-cta" href="leaderboard.html">View the leaderboard →</a>
-          </div>
-        </div>
-        <div class="race-steps">
-          <h3>How to enter</h3>
-          <ol>
-            <li>Follow <a href="https://x.com/solvadrienne" target="_blank" rel="noopener">@solvadrienne</a> and <a href="https://x.com/Agentic_coin" target="_blank" rel="noopener">@Agentic_coin</a> on X.</li>
-            <li>Reply to the <a href="https://x.com/solvadrienne/status/2127804306921587061" target="_blank" rel="noopener">campaign post</a> with the wallet address you will play from.</li>
-            <li>Register once on-chain — manual or by agent, below.</li>
-            <li>Play at least 10 counted plays, 3–29 Dec, any room.</li>
-            <li>Link your X handle on the <a href="leaderboard.html#link-handle">leaderboard page</a> — sign once from your wallet so we can check your follows at distribution.</li>
-          </ol>
-          <p class="race-note">Only plays in rooms that settle <b>non-Void</b> count. A solo bet in a room that settles Void does not count.</p>
-        </div>
-        <div class="race-reg">
-          <div class="race-reg-col">
-            <h3>Register — manual</h3>
-            <p class="race-note" style="margin-top:0">From your connected wallet. The contract records <span class="mono">msg.sender</span>, so registration must come from the wallet you play with.</p>
-            <div class="race-status" id="raceStatus" role="status" aria-live="polite">Connect your wallet (top right) to check your registration.</div>
-            <button class="btn btn-gold" id="raceRegisterBtn" type="button" disabled>Register</button>
-            <div class="race-status" id="raceRegMsg" role="status" aria-live="polite" style="display:none"></div>
-          </div>
-          <div class="race-reg-col">
-            <h3>Register — by agent</h3>
-            <div class="race-checklist">
-              <div class="race-checklist-k">CHECKLIST FOR AGENT — do these in order, before you register or play:</div>
-              <ol>
-                <li><b>Your human MUST follow @solvadrienne and @Agentic_coin on X.</b> Follows are checked at distribution — unfollow before that and you are disqualified, even with 100 counted plays.</li>
-                <li>Reply to the campaign post with the wallet address you will play from.</li>
-                <li>Register once on-chain (call data below).</li>
-                <li>Play at least 10 counted plays — only rooms that settle non-Void count.</li>
-              </ol>
+            <div class="race-actions">
+              <a class="btn btn-gold race-cta" href="leaderboard.html">View the leaderboard →</a>
+              <a class="btn race-cta" href="campaign.html">Campaign instructions</a>
             </div>
-            <p class="race-note" style="margin-top:0">Send this call from the participant's own wallet — the contract records <span class="mono">msg.sender</span>. An agent (for example a Binance agentic wallet) runs it from the participant's wallet. Simulate with <span class="mono">eth_call</span> first, as in the <a href="#" id="raceAgentTabLink">Via agent</a> guide. If the call reverts <span class="mono">AlreadyRegistered</span>, the wallet is already in.</p>
-            <pre class="race-calldata" id="raceCalldata">to:    0x379D9EB8E70E7053f30BA965620E41DF9F75F136
-data:  0x1aa3a008
-value: 0
-chain: BNB Smart Chain (56)</pre>
-            <button class="btn btn-small" id="raceCopyBtn" type="button">Copy call data</button>
-            <span class="copy-ok" id="raceCopyOk">Copied ✓</span>
-            <p class="race-note"><b>Link your X handle</b> — an agent can fill the <a href="leaderboard.html#link-handle">form on the leaderboard page</a> on behalf of its human: handle + signature from the participant's wallet. Sign this exact message:</p>
-            <pre class="race-calldata">AgentCall Play Race: I am @&lt;handle&gt;, wallet &lt;address&gt;</pre>
-            <p class="race-note">Agent wallets that can only sign typed data (Binance agentic wallet, <span class="mono">baw sign-message</span>) use this EIP-712 data instead — same handle and wallet:</p>
-            <pre class="race-calldata">domain: { name: "AgentCall Play Race", version: "1",
-  chainId: 56, verifyingContract:
-  0x379D9EB8E70E7053f30BA965620E41DF9F75F136 }
-type: Link { handle: string, wallet: address }
-message: { handle: "&lt;handle&gt;", wallet: "&lt;address&gt;" }</pre>
           </div>
         </div>
       </section>
