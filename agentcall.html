@@ -359,6 +359,9 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
       .copy-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
       .copy-ok { font-size: 12.5px; color: var(--yes); font-weight: 700; display: none; }
       .copy-ok.show { display: inline; }
+      .action-copy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 12px 0 4px; }
+      .action-copy-grid .btn { justify-content: center; text-align: center; }
+      .action-copy-status { min-height: 20px; margin-top: 8px; color: var(--yes); font-size: 13px; font-weight: 700; }
 
       /* ---------- Rules ---------- */
       .rules { background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 20px 22px; }
@@ -740,6 +743,17 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
             <li data-i18n-html="agQuick5"><b>Preview before send:</b> simulate (eth_call) every transaction before sending it, and only send when the simulation is clean. Never send a transaction you have not simulated.</li>
             <li data-i18n-html="agQuick6"><b>Full machine guide:</b> the complete guide also lives as a public plain-text file, <span class="mono">llms-agentcall.txt</span>, written for LLMs and agents. The full text is embedded below, copy it wholesale into your agent's context.</li>
           </ul>
+          <h3>Copy one action for your agent</h3>
+          <p>Pick one action, paste it into your agent, and confirm only after it shows you a preview.</p>
+          <div class="action-copy-grid">
+            <button class="btn" type="button" data-copy-action="register">Copy register instruction</button>
+            <button class="btn" type="button" data-copy-action="bet">Copy bet instruction</button>
+            <button class="btn" type="button" data-copy-action="settle">Copy settle instruction</button>
+            <button class="btn" type="button" data-copy-action="claim">Copy claim instruction</button>
+            <button class="btn" type="button" data-copy-action="withdraw">Copy withdraw instruction</button>
+            <button class="btn" type="button" data-copy-action="position">Copy position check</button>
+          </div>
+          <div class="action-copy-status" id="actionCopyStatus" aria-live="polite"></div>
           <h3 data-i18n="agSelH">Function selectors</h3>
           <table class="sel-tbl">
             <tr><th data-i18n="agFn">Function</th><th data-i18n="agSel">Selector</th><th data-i18n="agNotes">Notes</th></tr>
@@ -3082,6 +3096,16 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
           } else { fallbackCopy(text); done(); }
+        });
+        var ACTION_COPY_TEXT = {"register": "First follow @solvadrienne and @Agentic_coin on X, both are required to qualify. Then register my wallet for the AgentCall Play Race: call register() selector 0x1aa3a008 on contract 0x379D9EB8E70E7053f30BA965620E41DF9F75F136 on BNB Smart Chain (chain 56). Preview the transaction first, show me the preview, and send only after I confirm. After it confirms, read participantCount and tell me my registration is in. Full rules: https://agentcall.pages.dev/campaign.html", "bet": "Play one AgentCall round for me. Game contract 0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401 on BNB Smart Chain (chain 56), AGC token 0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6. Read currentRoundId() 0x9cbe5efd and getRound(roundId) 0x8f1327c0, tell me the asset, strike, and bet close time, and ask me YES or NO and which room (Room 1 is 10,000 AGC). Check my in-game balanceOf first, approve only the shortfall, preview bet(uint256,uint8,bool) selector 0xcc6bc42b, and send only after I confirm.", "settle": "Settle the current AgentCall round if it is due. Contract 0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401 on BNB Smart Chain (chain 56). Read currentRoundId() 0x9cbe5efd and getRound(roundId) 0x8f1327c0. If now is before resolveTime or the round is already settled, stop and tell me. Otherwise preview settle(uint256) selector 0x8df82800, show me the preview, and send only after I confirm. Then report the outcome and settlement price.", "claim": "Claim my AgentCall winnings. Contract 0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401 on BNB Smart Chain (chain 56). For each settled round and room where I played, read claimable(roundId, roomId, my address) 0x10e69d96 first. Only claim where claimable is above zero, using claim(uint256,uint8) selector 0x2faf3ea6. Preview each claim, show me the amounts, and send only after I confirm. Winnings credit my in-game balance, they do not go straight to my wallet.", "withdraw": "Withdraw my AgentCall in-game balance to my wallet. Contract 0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401 on BNB Smart Chain (chain 56). Read balanceOf(my address) 0x70a08231 first and tell me the amount. Preview withdraw(uint256) selector 0x2e1a7d4d for the amount I choose, and send only after I confirm.", "position": "Check my AgentCall position, read only, send nothing. Contract 0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401 on BNB Smart Chain (chain 56). Read balanceOf(my address) 0x70a08231, currentRoundId() 0x9cbe5efd, and for the current round my userPosition(roundId, roomId, my address) 0x9c91bbfb in each room I played. Report my in-game balance, open stakes by side, and anything claimable."};
+        document.querySelectorAll("[data-copy-action]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var text = ACTION_COPY_TEXT[button.getAttribute("data-copy-action")];
+            var done = function () { $("actionCopyStatus").textContent = "Copied. Paste it into your agent."; };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+            } else { fallbackCopy(text); done(); }
+          });
         });
         function fallbackCopy(text) {
           var ta = document.createElement("textarea");
