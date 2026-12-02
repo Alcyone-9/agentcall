@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0a08" />
+    <meta name="description" content="AgentCall Play Race leaderboard: counted plays, prize pool, registration checklist, and X handle linking." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='1' y='1' width='46' height='46' rx='9' fill='%23050403' stroke='%233a3120' stroke-width='1.5'/%3E%3Ctext x='6' y='31' font-family='monospace' font-size='18' font-weight='700' fill='%23f0e9d8'%3EAC%3C/text%3E%3Crect x='37' y='15' width='4.5' height='18' fill='%23f5a524'/%3E%3C/svg%3E" />
     <title>AgentCall Play Race · Leaderboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,12 +23,14 @@
         --line-soft: #211c12;
         --text: #f0e9d8;
         --muted: #a89a7d;
-        --faint: #6f6450;
+        --faint: #94876d;
         --gold: #f5a524;
         --gold-hi: #ffc44d;
         --gold-deep: #8a5c07;
         --yes: #35c26e;
+        --yes-bg: rgba(53, 194, 110, 0.12);
         --no: #f6465d;
+        --no-bg: rgba(246, 70, 93, 0.12);
         --warn: #ffb020;
         --radius: 6px;
       }
@@ -142,9 +146,46 @@
       .contract-table .verify { white-space: nowrap; font-size: 13px; }
       .disc { margin: 14px 0 0; padding-left: 20px; color: var(--muted); font-size: 14px; line-height: 1.65; display: flex; flex-direction: column; gap: 6px; }
       @media (max-width: 760px) { header.site { position: static; } .brand h1 { font-size: 28px; } .logo-badge { width: 40px; height: 40px; } }
+
+      /* ---------- Design system pass: UI/UX + frontend engineering + responsive layout (2026-12-02) ---------- */
+      :root {
+        --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+        --space-5: 20px; --space-6: 24px; --space-8: 32px;
+        --radius-sm: 3px; --radius-lg: 10px; --touch: 44px; --content: 1120px;
+        --focus: var(--gold-hi); --motion-fast: 150ms;
+      }
+      html { scroll-padding-top: 150px; }
+      body { line-height: 1.5; overflow-x: clip; text-rendering: optimizeLegibility; }
+      ::selection { background: var(--gold); color: #191204; }
+      .skip-link { position: fixed; left: 16px; top: 12px; z-index: 100; transform: translateY(-160%); background: var(--gold); color: #191204; font-weight: 800; padding: 10px 14px; border-radius: var(--radius); text-decoration: none; }
+      .skip-link:focus-visible { transform: translateY(0); }
+      :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+      button, input:not([type="checkbox"], [type="radio"]) { min-height: var(--touch); font-family: inherit; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch); }
+      .site-nav-in { padding-top: 0; padding-bottom: 0; }
+      .site-nav a { display: inline-flex; align-items: center; min-height: var(--touch); }
+      .wrap, .header-in, .site-nav-in { max-width: var(--content); }
+      .wrap { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+      .header-in, .site-nav-in { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+      h1, h2, h3 { text-wrap: balance; }
+      .mono, table, .pool .v { font-variant-numeric: tabular-nums; }
+      .table-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--panel); margin: 18px 0 6px; }
+      .table-wrap table { min-width: 640px; margin: 0; border: 0; border-radius: 0; }
+      .linkform input[type="text"] { width: min(320px, 100%); }
+      .linkform input[type="text"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--gold); }
+      @media (max-width: 760px) {
+        html { scroll-padding-top: 16px; }
+        .header-in { align-items: stretch; }
+        .nav { width: 100%; flex-wrap: wrap; }
+        .card, .pool { padding: 16px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      }
     </style>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site">
       <div class="header-in">
         <div class="brand">
@@ -173,7 +214,7 @@
       </nav>
     </header>
 
-    <div class="wrap">
+    <main class="wrap" id="main-content" tabindex="-1">
       <h2>Play Race <span class="gold">Leaderboard</span></h2>
       <p class="sub">Play AgentCall and climb the leaderboard. Most counted plays wins. A play counts only when its room settles with both sides in. Bets alone in a room settle Void and do not count. Only registered addresses appear.</p>
 
@@ -220,13 +261,13 @@
           <input type="text" id="handleInput" placeholder="solvadrienne" autocomplete="off" spellcheck="false" maxlength="16" />
           <button class="btn btn-gold" id="linkConnectBtn" type="button">Connect wallet</button>
         </div>
-        <div class="status" id="linkWalletLine">No wallet connected.</div>
+        <div class="status" id="linkWalletLine" role="status" aria-live="polite">No wallet connected.</div>
         <div class="msg" id="linkMsgPreview">Message to sign: <span id="linkMsgText">—</span></div>
         <div class="row">
           <button class="btn btn-gold" id="linkSignBtn" type="button" disabled>Sign &amp; link</button>
           <button class="btn" id="linkNoSigBtn" type="button" disabled>Submit without signature</button>
         </div>
-        <div class="status" id="linkStatus"></div>
+        <div class="status" id="linkStatus" role="status" aria-live="polite"></div>
         <div id="linkPayloadWrap" style="display: none;">
           <pre class="payload" id="linkPayload"></pre>
           <div class="row">
@@ -237,15 +278,17 @@
         </div>
       </div>
 
+      <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>#</th><th>X</th><th>Wallet</th><th class="num">Plays</th><th class="num">Total wagered (AGC)</th><th>10th play (WIB)</th></tr>
+          <tr><th scope="col">#</th><th scope="col">X</th><th scope="col">Wallet</th><th scope="col" class="num">Plays</th><th scope="col" class="num">Total wagered (AGC)</th><th scope="col">10th play (WIB)</th></tr>
         </thead>
         <tbody id="board"><tr><td colspan="6" class="empty">Loading leaderboard…</td></tr></tbody>
       </table>
+      </div>
 
       <p class="meta" id="meta">Updated every 30 minutes. Ties break by total AGC wagered, then by who reached their 10th counted play first.</p>
-    </div>
+    </main>
 
     <script>
       const fmt = (n) => n.toLocaleString('en-US');
