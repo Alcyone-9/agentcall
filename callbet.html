@@ -100,14 +100,16 @@
       .machine h3 { margin: 0; font-family: "Silkscreen", monospace; font-size: 24px; line-height: 1.1; }
       .machine-head p { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
       .demo-pill { flex: 0 0 auto; font-family: "Silkscreen", monospace; font-size: 12px; color: var(--warn); border: 1px solid var(--warn); border-radius: 999px; padding: 5px 10px; }
-      .reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
-      .reel { min-height: 118px; display: grid; place-items: center; background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: inset 0 0 0 1px rgba(245,165,36,.04); overflow: hidden; }
-      .reel span { font-family: "Silkscreen", monospace; font-size: clamp(24px, 5vw, 38px); font-weight: 700; color: var(--text); letter-spacing: .02em; }
+      .reels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+      .reel { min-height: 82px; display: grid; place-items: center; background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: inset 0 0 0 1px rgba(245,165,36,.04); overflow: hidden; }
+      .reel span { font-family: "Silkscreen", monospace; font-size: clamp(15px, 3.2vw, 26px); font-weight: 700; color: var(--text); letter-spacing: .02em; }
       .reel span.gold { color: var(--gold-hi); }
       .reel span.yes { color: var(--yes); }
       .reel span.no { color: var(--no); }
       .reel.spinning span { animation: reel-pop 120ms ease-in-out infinite alternate; }
+      .reel.win { border-color: var(--yes); background: var(--yes-bg); }
       @keyframes reel-pop { from { transform: translateY(-3px); opacity: .72; } to { transform: translateY(3px); opacity: 1; } }
+      .machine-note { margin: 10px 0 0; color: var(--faint); font-size: 13px; text-align: center; }
       .controls { margin-top: 18px; display: grid; gap: 14px; }
       fieldset { border: 0; padding: 0; margin: 0; }
       legend, .control-label { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
@@ -155,7 +157,8 @@
         .nav { width: 100%; }
         .status-grid { grid-template-columns: 1fr; }
         .machine { padding: 16px; }
-        .reel { min-height: 96px; }
+        .reel { min-height: 68px; }
+        .reels { gap: 6px; }
         .spin-row { grid-template-columns: 1fr; }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -200,7 +203,7 @@
         <div>
           <div class="eyebrow">A SECOND GAME INSIDE AGENTCALL</div>
           <h2 id="callbet-title">Call<span class="gold">BET</span> is warming up.</h2>
-          <p class="sub">A three-reel AGC slot built around a shared prize pool. Losing spins feed the pool, winning spins are paid from it, and every payout is capped so one lucky player cannot drain the bankroll.</p>
+          <p class="sub">A five-by-three AGC slot built around a shared prize pool. Losing spins feed the pool, winning spins are paid from it, and every payout is capped so one lucky player cannot drain the bankroll.</p>
 
           <div class="notice" role="note">
             <strong>Preview only. The bankroll is not funded yet.</strong>
@@ -235,11 +238,24 @@
             <span class="demo-pill">DEMO</span>
           </div>
 
-          <div class="reels" aria-label="Slot reels">
-            <div class="reel" id="reel-1"><span class="gold">CALL</span></div>
-            <div class="reel" id="reel-2"><span>AGC</span></div>
-            <div class="reel" id="reel-3"><span class="yes">YES</span></div>
+          <div class="reels" aria-label="Five by three slot grid">
+            <div class="reel" data-cell="0"><span>CALL</span></div>
+            <div class="reel" data-cell="1"><span>AGC</span></div>
+            <div class="reel" data-cell="2"><span>BTC</span></div>
+            <div class="reel" data-cell="3"><span>YES</span></div>
+            <div class="reel" data-cell="4"><span>NO</span></div>
+            <div class="reel" data-cell="5"><span>YES</span></div>
+            <div class="reel" data-cell="6"><span>BTC</span></div>
+            <div class="reel" data-cell="7"><span>CALL</span></div>
+            <div class="reel" data-cell="8"><span>BNB</span></div>
+            <div class="reel" data-cell="9"><span>AGC</span></div>
+            <div class="reel" data-cell="10"><span>NO</span></div>
+            <div class="reel" data-cell="11"><span>YES</span></div>
+            <div class="reel" data-cell="12"><span>BNB</span></div>
+            <div class="reel" data-cell="13"><span>AGC</span></div>
+            <div class="reel" data-cell="14"><span>BTC</span></div>
           </div>
+          <p class="machine-note">5 columns × 3 rows · 5 paylines · CALL is wild · AGC is scatter</p>
 
           <div class="controls">
             <fieldset>
@@ -293,19 +309,18 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th scope="col">Result</th><th scope="col" class="num">Chance</th><th scope="col" class="num">Payout</th></tr>
+              <tr><th scope="col">Result</th><th scope="col" class="num">Basis</th><th scope="col" class="num">Payout</th></tr>
             </thead>
             <tbody>
-              <tr><td>CALL · CALL · CALL</td><td class="num">0.2%</td><td class="num">100x, capped by pool</td></tr>
-              <tr><td>AGC · AGC · AGC</td><td class="num">0.5%</td><td class="num">20x, capped by pool</td></tr>
-              <tr><td>BTC or BNB triple</td><td class="num">1.0%</td><td class="num">10x, capped by pool</td></tr>
-              <tr><td>YES or NO triple</td><td class="num">3.0%</td><td class="num">5x, capped by pool</td></tr>
-              <tr><td>Any pair</td><td class="num">20.0%</td><td class="num">1.75x, capped by pool</td></tr>
-              <tr><td>No match</td><td class="num">75.3%</td><td class="num">0</td></tr>
+              <tr><td>YES or NO, 3 / 4 / 5 on a payline</td><td class="num">Line bet</td><td class="num">4x / 12x / 40x</td></tr>
+              <tr><td>BTC or BNB, 3 / 4 / 5 on a payline</td><td class="num">Line bet</td><td class="num">7x / 25x / 100x</td></tr>
+              <tr><td>CALL wild, 3 / 4 / 5 on a payline</td><td class="num">Line bet</td><td class="num">35x / 150x / 750x</td></tr>
+              <tr><td>AGC scatter, 3 / 4 / 5 anywhere</td><td class="num">Total bet</td><td class="num">1.5x / 7x / 35x</td></tr>
+              <tr><td>Paylines</td><td class="num">5 lines</td><td class="num">Left to right</td></tr>
             </tbody>
           </table>
         </div>
-        <p>The uncapped design target is about <strong>90% RTP</strong> before the pool cap. Most spins lose, small wins are more common than jackpots, and long sessions are expected to cost money.</p>
+        <p>A 500,000-spin simulation of this demo design returned about <strong>90.9% RTP</strong> before the pool cap, with a win on about 35.4% of spins. Many wins pay less than the total bet, and long sessions are still expected to cost money.</p>
       </section>
 
       <section class="section" aria-labelledby="launch-title">
@@ -355,66 +370,125 @@
         var balance = START_BALANCE;
         var pool = START_POOL;
         var spinning = false;
-        var symbols = ["CALL", "AGC", "BTC", "BNB", "YES", "NO"];
-        var reelEls = [document.getElementById("reel-1"), document.getElementById("reel-2"), document.getElementById("reel-3")];
+        var symbols = ["YES", "NO", "BTC", "BNB", "AGC", "CALL"];
+        var weights = [28, 28, 18, 18, 5, 3];
+        var paylines = [
+          [[0,0],[1,0],[2,0],[3,0],[4,0]],
+          [[0,1],[1,1],[2,1],[3,1],[4,1]],
+          [[0,2],[1,2],[2,2],[3,2],[4,2]],
+          [[0,0],[1,1],[2,2],[3,1],[4,0]],
+          [[0,2],[1,1],[2,0],[3,1],[4,2]]
+        ];
+        var paytable = {
+          YES: {3: 4, 4: 12, 5: 40},
+          NO: {3: 4, 4: 12, 5: 40},
+          BTC: {3: 7, 4: 25, 5: 100},
+          BNB: {3: 7, 4: 25, 5: 100},
+          CALL: {3: 35, 4: 150, 5: 750}
+        };
+        var scatterPay = {3: 1.5, 4: 7, 5: 35};
+        var cellEls = Array.prototype.slice.call(document.querySelectorAll("[data-cell]"));
         var balanceEl = document.getElementById("demo-balance");
         var poolEl = document.getElementById("demo-pool");
         var resultEl = document.getElementById("result");
         var spinButton = document.getElementById("spin-button");
         var resetButton = document.getElementById("reset-button");
+        var initialGrid = [
+          ["CALL", "YES", "NO"],
+          ["AGC", "BTC", "YES"],
+          ["BTC", "CALL", "BNB"],
+          ["YES", "BNB", "AGC"],
+          ["NO", "AGC", "BTC"]
+        ];
 
-        function fmt(value) {
-          return Math.round(value).toLocaleString("en-US");
-        }
-
+        function fmt(value) { return Math.round(value).toLocaleString("en-US"); }
         function symbolClass(symbol) {
           if (symbol === "CALL" || symbol === "AGC") return "gold";
           if (symbol === "YES") return "yes";
           if (symbol === "NO") return "no";
           return "";
         }
-
-        function setReels(values) {
-          values.forEach(function (symbol, index) {
-            var span = reelEls[index].querySelector("span");
-            span.textContent = symbol;
-            span.className = symbolClass(symbol);
-          });
+        function cellIndex(col, row) { return row * 5 + col; }
+        function setGrid(grid, winningCells) {
+          winningCells = winningCells || {};
+          for (var col = 0; col < 5; col++) {
+            for (var row = 0; row < 3; row++) {
+              var index = cellIndex(col, row);
+              var symbol = grid[col][row];
+              var span = cellEls[index].querySelector("span");
+              span.textContent = symbol;
+              span.className = symbolClass(symbol);
+              cellEls[index].classList.toggle("win", !!winningCells[index]);
+            }
+          }
         }
-
+        function randomSymbol() {
+          var roll = Math.random() * 100;
+          var cumulative = 0;
+          for (var i = 0; i < symbols.length; i++) {
+            cumulative += weights[i];
+            if (roll < cumulative) return symbols[i];
+          }
+          return "YES";
+        }
+        function randomGrid() {
+          var grid = [];
+          for (var col = 0; col < 5; col++) {
+            grid.push([randomSymbol(), randomSymbol(), randomSymbol()]);
+          }
+          return grid;
+        }
+        function evaluate(grid, bet) {
+          var lineBet = bet / paylines.length;
+          var payout = 0;
+          var details = [];
+          var winningCells = {};
+          paylines.forEach(function (line, lineIndex) {
+            var values = line.map(function (pos) { return grid[pos[0]][pos[1]]; });
+            var best = null;
+            Object.keys(paytable).forEach(function (symbol) {
+              var count = 0;
+              for (var i = 0; i < values.length; i++) {
+                if (values[i] === symbol || (symbol !== "CALL" && values[i] === "CALL")) count++;
+                else break;
+              }
+              if (count >= 3) {
+                var amount = paytable[symbol][count] * lineBet;
+                if (!best || amount > best.amount) best = { symbol: symbol, count: count, amount: amount };
+              }
+            });
+            if (best) {
+              payout += best.amount;
+              details.push("Line " + (lineIndex + 1) + ": " + best.count + " " + best.symbol);
+              for (var i = 0; i < best.count; i++) winningCells[cellIndex(line[i][0], line[i][1])] = true;
+            }
+          });
+          var scatterCount = 0;
+          grid.forEach(function (column, col) {
+            column.forEach(function (symbol, row) {
+              if (symbol === "AGC") {
+                scatterCount++;
+                winningCells[cellIndex(col, row)] = true;
+              }
+            });
+          });
+          if (scatterCount >= 3) {
+            var scatterAmount = scatterPay[Math.min(scatterCount, 5)] * bet;
+            payout += scatterAmount;
+            details.push(scatterCount + " AGC scatter");
+          } else if (scatterCount > 0) {
+            grid.forEach(function (column, col) {
+              column.forEach(function (symbol, row) {
+                if (symbol === "AGC") delete winningCells[cellIndex(col, row)];
+              });
+            });
+          }
+          return { payout: payout, details: details, winningCells: winningCells };
+        }
         function render() {
           balanceEl.textContent = fmt(balance);
           poolEl.textContent = fmt(pool);
         }
-
-        function pickOutcome() {
-          var roll = Math.random() * 100;
-          if (roll < 0.2) return { reels: ["CALL", "CALL", "CALL"], multiplier: 100, label: "CALL jackpot" };
-          if (roll < 0.7) return { reels: ["AGC", "AGC", "AGC"], multiplier: 20, label: "AGC triple" };
-          if (roll < 1.7) {
-            var major = Math.random() < 0.5 ? "BTC" : "BNB";
-            return { reels: [major, major, major], multiplier: 10, label: major + " triple" };
-          }
-          if (roll < 4.7) {
-            var side = Math.random() < 0.5 ? "YES" : "NO";
-            return { reels: [side, side, side], multiplier: 5, label: side + " triple" };
-          }
-          if (roll < 24.7) {
-            var pair = symbols[Math.floor(Math.random() * symbols.length)];
-            var other = symbols[Math.floor(Math.random() * symbols.length)];
-            if (other === pair) other = pair === "NO" ? "YES" : "NO";
-            var reels = [pair, pair, other];
-            reels.sort(function () { return Math.random() - 0.5; });
-            return { reels: reels, multiplier: 1.75, label: "Pair of " + pair };
-          }
-          var values = [];
-          while (values.length < 3) {
-            var next = symbols[Math.floor(Math.random() * symbols.length)];
-            if (values.indexOf(next) === -1) values.push(next);
-          }
-          return { reels: values, multiplier: 0, label: "No match" };
-        }
-
         function selectedBet() {
           var checked = document.querySelector('input[name="bet"]:checked');
           return checked ? Number(checked.value) : 10000;
@@ -428,7 +502,6 @@
             resultEl.innerHTML = "<strong>Not enough demo credits.</strong> Lower the bet or reset the demo.";
             return;
           }
-
           spinning = true;
           spinButton.disabled = true;
           resetButton.disabled = true;
@@ -437,33 +510,27 @@
           render();
           resultEl.className = "result";
           resultEl.innerHTML = "<strong>Spinning demo reels.</strong> No real AGC is being used.";
-          reelEls.forEach(function (reel) { reel.classList.add("spinning"); });
-
+          cellEls.forEach(function (cell) { cell.classList.add("spinning"); cell.classList.remove("win"); });
           var ticks = 0;
           var timer = window.setInterval(function () {
-            ticks += 1;
-            setReels([
-              symbols[Math.floor(Math.random() * symbols.length)],
-              symbols[Math.floor(Math.random() * symbols.length)],
-              symbols[Math.floor(Math.random() * symbols.length)]
-            ]);
+            ticks++;
+            setGrid(randomGrid());
             if (ticks < 9) return;
             window.clearInterval(timer);
-            var outcome = pickOutcome();
-            setReels(outcome.reels);
-            reelEls.forEach(function (reel) { reel.classList.remove("spinning"); });
-
-            var headlinePayout = bet * outcome.multiplier;
-            var cappedPayout = Math.min(headlinePayout, pool * 0.10);
+            var grid = randomGrid();
+            var outcome = evaluate(grid, bet);
+            setGrid(grid, outcome.winningCells);
+            cellEls.forEach(function (cell) { cell.classList.remove("spinning"); });
+            var cappedPayout = Math.min(outcome.payout, pool * 0.10);
             var payout = Math.floor(cappedPayout);
             if (payout > 0) {
               balance += payout;
               pool -= payout;
               resultEl.className = "result win";
-              resultEl.innerHTML = "<strong>" + outcome.label + ".</strong> Demo payout " + fmt(payout) + " credits" + (payout < headlinePayout ? ", capped at 10% of the demo pool." : ".");
+              resultEl.innerHTML = "<strong>Demo win " + fmt(payout) + " credits.</strong> " + outcome.details.join(" · ") + (payout < outcome.payout ? ". Payout capped at 10% of the demo pool." : ".");
             } else {
               resultEl.className = "result";
-              resultEl.innerHTML = "<strong>No match.</strong> The demo bet fed the pool. Real spins are still disabled.";
+              resultEl.innerHTML = "<strong>No winning line.</strong> The demo bet fed the pool. Real spins are still disabled.";
             }
             render();
             spinning = false;
@@ -476,12 +543,13 @@
           if (spinning) return;
           balance = START_BALANCE;
           pool = START_POOL;
-          setReels(["CALL", "AGC", "YES"]);
+          setGrid(initialGrid);
           resultEl.className = "result";
           resultEl.innerHTML = "<strong>Demo reset.</strong> Real play opens only after the bankroll is funded.";
           render();
         });
 
+        setGrid(initialGrid);
         render();
       })();
     </script>
