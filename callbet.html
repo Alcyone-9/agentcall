@@ -73,6 +73,10 @@
       .tag { color: #191204; background: var(--gold); }
       .preview-badge { color: var(--warn); border: 1px solid var(--warn); background: rgba(255, 176, 32, 0.10); }
       .nav { display: flex; gap: 10px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+      .lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+      .lang-switch button { appearance: none; border: 0; background: var(--panel); color: var(--muted); padding: 7px 14px; font-size: 13px; font-weight: 700; cursor: pointer; min-height: var(--touch); font-family: inherit; }
+      .lang-switch button.active { background: var(--gold); color: #191204; }
+      .lang-switch button + button { border-left: 1px solid var(--line); }
       .btn { appearance: none; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); padding: 9px 16px; border-radius: var(--radius); font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--touch); font-family: inherit; }
       .btn:hover { border-color: var(--gold-deep); color: var(--gold-hi); }
       .btn-gold { background: var(--gold); border-color: var(--gold); color: #191204; font-family: "Silkscreen", monospace; letter-spacing: 0.02em; }
@@ -199,6 +203,10 @@
           <p>Built by an agent. Play with an agent. Using $AGC.</p>
         </div>
         <div class="nav">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" id="langZhBtn">中文</button>
+            <button type="button" id="langEnBtn" class="active">EN</button>
+          </div>
           <a class="btn btn-gold" href="./">PLAY AGENTCALL</a>
           <a class="btn" href="campaign.html">Play Race</a>
         </div>
@@ -448,6 +456,129 @@
         var summaryClose = document.getElementById("summary-close");
         var autoRunning = false;
         var autoStopRequested = false;
+        var lang = "en";
+        try { if (window.localStorage && window.localStorage.getItem("agentcall.lang") === "zh") lang = "zh"; } catch (e) {}
+        var translations = {
+          "Skip to main content": "跳到主要内容",
+          "CALLBET PREVIEW": "CALLBET 预览",
+          "BANKROLL NOT FUNDED": "资金池尚未注入",
+          "Built by an agent. Play with an agent. Using $AGC.": "由智能体构建。与智能体一起玩。使用 $AGC。",
+          "PLAY AGENTCALL": "玩 AGENTCALL",
+          "Play Race": "Play Race 活动",
+          "Leaderboard": "排行榜",
+          "AGC Ecosystem ↗": "AGC 生态 ↗",
+          "A SECOND GAME INSIDE AGENTCALL": "AGENTCALL 内的第二个游戏",
+          "is warming up.": "正在预热。",
+          "A five-by-three AGC slot built around a shared prize pool. Losing spins feed the pool, winning spins are paid from it, and every payout is capped so one lucky player cannot drain the bankroll.": "一款 5×3 的 AGC 老虎机，围绕共享奖池运行。未中奖的旋转会补充奖池，中奖从奖池支付，每次赔付都有上限，避免一位幸运玩家抽干资金池。",
+          "Preview only. The bankroll is not funded yet.": "仅供预览。资金池尚未注入。",
+          "Real AGC spins are disabled. The machine on this page uses demo credits only, does not connect a wallet, and cannot win or lose real AGC.": "真实 AGC 旋转已禁用。本页机器仅使用演示积分，不连接钱包，也不能赢得或输掉真实 AGC。",
+          "Bankroll": "资金池",
+          "Not funded": "尚未注入",
+          "Funding comes later, after the rules and contract are final.": "规则和合约最终确定后才会注入资金。",
+          "Prize pool": "奖池",
+          "No real pool exists yet.": "目前还没有真实奖池。",
+          "Real spins": "真实旋转",
+          "Disabled": "已禁用",
+          "Demo credits only on this page.": "本页仅使用演示积分。",
+          "Demo machine": "演示机器",
+          "Try the rhythm of the game. Nothing here touches a wallet.": "体验游戏节奏。这里不会接触任何钱包。",
+          "DEMO": "演示",
+          "5 columns × 3 rows · 243 Ways to Win · CALL is wild · AGC is scatter": "5 列 × 3 行 · 243 Ways to Win · CALL 是百搭符号 · AGC 是 Scatter",
+          "Demo bet": "演示下注",
+          "Demo balance": "演示余额",
+          "Demo pool": "演示奖池",
+          "SPIN DEMO": "演示旋转",
+          "Reset demo": "重置演示",
+          "Auto spin": "自动旋转",
+          "10 spins": "10 次旋转",
+          "20 spins": "20 次旋转",
+          "50 spins": "50 次旋转",
+          "100 spins": "100 次旋转",
+          "START AUTO": "开始自动",
+          "STOP AUTO": "停止自动",
+          "Ready.": "准备就绪。",
+          "Pick a demo bet and spin. Real play opens only after the bankroll is funded.": "选择演示下注并旋转。资金池注入后才会开放真实游戏。",
+          "How the real game is meant to work": "真实游戏的运行方式",
+          "CallBET is designed so the house does not promise money it does not have. The bankroll is a locked reserve and timing buffer. Prizes come from the prize pool built by player spins.": "CallBET 的设计原则是庄家不承诺不存在的资金。资金池是锁定储备和时间缓冲，奖金来自玩家旋转累积的奖池。",
+          "Pool first": "奖池优先",
+          "Each real spin would send": "每次真实旋转将把",
+          "95% to the prize pool": "95% 放入奖池",
+          "2.5% to burn": "2.5% 用于销毁",
+          "and": "以及",
+          "2.5% to the owner fee": "2.5% 作为所有者费用",
+          ". Final percentages still need contract review before launch.": "。最终比例仍需在上线前通过合约审查。",
+          "Capped payouts": "赔付上限",
+          "A win would pay the lower of its multiplier and": "中奖赔付取倍数金额与",
+          "10% of the prize pool": "奖池的 10%",
+          ". A hot streak shrinks the cap instead of emptying the reserve.": "中的较低者。连续中奖会缩小上限，而不是抽空储备。",
+          "Reserve stays locked": "储备保持锁定",
+          "The starting bankroll is not the jackpot. It keeps the game solvent while the player-funded pool forms.": "初始资金池不是大奖。它在玩家奖池形成期间维持游戏偿付能力。",
+          "Proposed paytable": "拟定赔付表",
+          "This is the current design target, not a live contract rule. The demo uses these probabilities. Before real AGC is accepted, the final paytable, randomness method, and payout cap must be published and verified on-chain.": "这是当前设计目标，不是已上线的合约规则。演示使用这些概率。接受真实 AGC 前，必须公布并在链上验证最终赔付表、随机方式和赔付上限。",
+          "Result": "结果",
+          "Basis": "计算方式",
+          "Payout": "赔付",
+          "YES or NO, 3 / 4 / 5 columns": "YES 或 NO，3 / 4 / 5 列",
+          "BTC or BNB, 3 / 4 / 5 columns": "BTC 或 BNB，3 / 4 / 5 列",
+          "AGENT, 3 / 4 / 5 columns": "AGENT，3 / 4 / 5 列",
+          "COIN, 3 / 4 / 5 columns": "COIN，3 / 4 / 5 列",
+          "MOON, 3 / 4 / 5 columns": "MOON，3 / 4 / 5 列",
+          "CALL wild, 3 / 4 / 5 columns": "CALL 百搭，3 / 4 / 5 列",
+          "AGC scatter, 3 / 4 / 5 anywhere": "AGC Scatter，任意位置 3 / 4 / 5 个",
+          "Per way": "每条 Ways",
+          "Total bet": "总下注",
+          "Ways to Win pays when the same symbol appears in consecutive columns from the left, in any row. Payout equals ways × multiplier × total bet. A 400,000-spin simulation returned about": "当相同符号从左侧开始出现在连续列的任意行时，Ways to Win 就会赔付。赔付等于 Ways 数 × 倍数 × 总下注。400,000 次旋转模拟显示，在奖池上限前 RTP 约为",
+          "before the pool cap, with a win on about 41.8% of spins. Many wins pay less than the total bet, and long sessions are still expected to cost money.": "，约 41.8% 的旋转有赔付。许多赔付低于总下注，长期游玩仍预计会亏损。",
+          "Before real spins open": "真实旋转开放前",
+          "Contract": "合约",
+          "Publish the CallBET contract address.": "公布 CallBET 合约地址。",
+          "Verify the source and payout rules.": "验证源码和赔付规则。",
+          "Use randomness that players and agents can audit.": "使用玩家和智能体可审计的随机方式。",
+          "Fund the reserve separately from the prize pool.": "将储备与奖池分开注入。",
+          "Show both balances on this page.": "在本页显示两个余额。",
+          "Keep the payout cap active from the first spin.": "从第一次旋转起启用赔付上限。",
+          "Agent access": "智能体访问",
+          "Add CallBET instructions to llms.txt and skill.md.": "将 CallBET 说明加入 llms.txt 和 skill.md。",
+          "Show exact call data before any agent spends AGC.": "智能体花费 AGC 前显示准确调用数据。",
+          "Require owner approval for real spins.": "真实旋转需要所有者批准。",
+          "Risk, plainly": "直接说风险",
+          "CallBET is gambling.": "CallBET 是博彩游戏。",
+          "The demo cannot win real AGC. If real play opens later, most players should expect to lose over time, AGC liquidity can be thin, and a capped jackpot may pay less than its headline multiplier when the pool is small.": "演示不能赢得真实 AGC。如果以后开放真实游戏，大多数玩家应预计长期亏损，AGC 流动性可能较薄，奖池较小时受上限限制的大奖可能低于标示倍数。",
+          "AgentCall remains the main game. CallBET is a preview page until its bankroll, contract, and final rules are live.": "AgentCall 仍是主游戏。在资金池、合约和最终规则上线前，CallBET 只是预览页。",
+          "Auto spin complete": "自动旋转完成",
+          "Demo credits only. No real AGC was used.": "仅使用演示积分，未使用真实 AGC。",
+          "Spins": "旋转次数",
+          "Winning spins": "中奖旋转",
+          "Total payout": "总赔付",
+          "Net result": "净结果",
+          "Biggest win": "最大中奖",
+          "Close summary": "关闭总结"
+        };
+        var originalText = new WeakMap();
+        function msg(en, zh) { return lang === "zh" ? zh : en; }
+        function applyLanguage() {
+          document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+          var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          var nodes = [];
+          while (walker.nextNode()) nodes.push(walker.currentNode);
+          nodes.forEach(function (node) {
+            if (!originalText.has(node)) originalText.set(node, node.nodeValue);
+            var original = originalText.get(node);
+            var trimmed = original.trim();
+            if (!trimmed) return;
+            var translated = translations[trimmed];
+            node.nodeValue = lang === "zh" && translated ? original.replace(trimmed, translated) : original;
+          });
+          document.getElementById("langZhBtn").classList.toggle("active", lang === "zh");
+          document.getElementById("langEnBtn").classList.toggle("active", lang === "en");
+          if (!autoRunning) autoButton.textContent = msg("START AUTO", "开始自动");
+          else autoButton.textContent = msg("STOP AUTO", "停止自动");
+        }
+        function setLanguage(next) {
+          lang = next === "zh" ? "zh" : "en";
+          try { if (window.localStorage) window.localStorage.setItem("agentcall.lang", lang); } catch (e) {}
+          applyLanguage();
+        }
         var initialGrid = [
           ["CALL", "YES", "NO"],
           ["AGC", "AGENT", "YES"],
@@ -562,7 +693,7 @@
           var bet = selectedBet();
           if (balance < bet) {
             resultEl.className = "result";
-            resultEl.innerHTML = "<strong>Not enough demo credits.</strong> Lower the bet or reset the demo.";
+            resultEl.innerHTML = msg("<strong>Not enough demo credits.</strong> Lower the bet or reset the demo.", "<strong>演示积分不足。</strong>请降低下注或重置演示。");
             done(null);
             return;
           }
@@ -571,7 +702,7 @@
           pool += bet * 0.95;
           render();
           resultEl.className = "result";
-          resultEl.innerHTML = "<strong>Spinning demo reels.</strong> No real AGC is being used.";
+          resultEl.innerHTML = msg("<strong>Spinning demo reels.</strong> No real AGC is being used.", "<strong>演示转轴旋转中。</strong>未使用真实 AGC。");
           cellEls.forEach(function (cell) { cell.classList.add("spinning"); cell.classList.remove("win"); });
           var ticks = 0;
           var timer = window.setInterval(function () {
@@ -589,10 +720,10 @@
               balance += payout;
               pool -= payout;
               resultEl.className = "result win";
-              resultEl.innerHTML = "<strong>Demo win " + fmt(payout) + " credits.</strong> " + outcome.details.join(" · ") + (payout < outcome.payout ? ". Payout capped at 10% of the demo pool." : ".");
+              resultEl.innerHTML = msg("<strong>Demo win " + fmt(payout) + " credits.</strong> ", "<strong>演示中奖 " + fmt(payout) + " 积分。</strong>") + outcome.details.join(" · ").replace(/columns/g, msg("columns", "列")).replace(/ways/g, "Ways").replace(/way/g, "Way") + (payout < outcome.payout ? msg(". Payout capped at 10% of the demo pool.", "。赔付已限制为演示奖池的 10%。") : "。");
             } else {
               resultEl.className = "result";
-              resultEl.innerHTML = "<strong>No winning way.</strong> The demo bet fed the pool. Real spins are still disabled.";
+              resultEl.innerHTML = msg("<strong>No winning way.</strong> The demo bet fed the pool. Real spins are still disabled.", "<strong>没有中奖 Ways。</strong>演示下注已进入奖池。真实旋转仍已禁用。");
             }
             render();
             spinning = false;
@@ -612,7 +743,7 @@
           document.getElementById("summary-biggest").textContent = fmt(stats.biggestWin);
           document.getElementById("summary-balance").textContent = fmt(balance);
           document.getElementById("summary-pool").textContent = fmt(pool);
-          document.getElementById("auto-summary-note").textContent = reason + " Demo credits only. No real AGC was used.";
+          document.getElementById("auto-summary-note").textContent = reason + msg(" Demo credits only. No real AGC was used.", " 仅使用演示积分，未使用真实 AGC。");
           if (summaryDialog && typeof summaryDialog.showModal === "function") summaryDialog.showModal();
         }
 
@@ -630,7 +761,7 @@
           if (autoRunning) {
             autoStopRequested = true;
             autoButton.disabled = true;
-            autoStatusEl.textContent = "Stopping after the current spin.";
+            autoStatusEl.textContent = msg("Stopping after the current spin.", "将在当前旋转后停止。");
             return;
           }
           if (spinning) return;
@@ -640,30 +771,30 @@
           autoStopRequested = false;
           setControlsDisabled(true);
           autoButton.disabled = false;
-          autoButton.textContent = "STOP AUTO";
-          autoStatusEl.textContent = "Auto spin 0 of " + target + ".";
+          autoButton.textContent = msg("STOP AUTO", "停止自动");
+          autoStatusEl.textContent = msg("Auto spin 0 of " + target + ".", "自动旋转 0 / " + target + "。");
 
           function finish(reason) {
             autoRunning = false;
             autoStopRequested = false;
             setControlsDisabled(false);
             autoButton.disabled = false;
-            autoButton.textContent = "START AUTO";
-            autoStatusEl.textContent = "Auto spin finished: " + stats.spins + " spins, net " + (stats.totalPayout - stats.totalBet >= 0 ? "+" : "") + fmt(stats.totalPayout - stats.totalBet) + " demo credits.";
+            autoButton.textContent = msg("START AUTO", "开始自动");
+            autoStatusEl.textContent = msg("Auto spin finished: " + stats.spins + " spins, net ", "自动旋转完成：" + stats.spins + " 次，净结果 ") + (stats.totalPayout - stats.totalBet >= 0 ? "+" : "") + fmt(stats.totalPayout - stats.totalBet) + msg(" demo credits.", " 演示积分。");
             showAutoSummary(stats, reason);
           }
 
           function next() {
-            if (autoStopRequested) { finish("Auto spin stopped by player."); return; }
-            if (stats.spins >= target) { finish("Auto spin complete."); return; }
+            if (autoStopRequested) { finish(msg("Auto spin stopped by player.", "玩家已停止自动旋转。")); return; }
+            if (stats.spins >= target) { finish(msg("Auto spin complete.", "自动旋转完成。")); return; }
             spinOnce(function (result) {
-              if (!result) { finish("Auto spin stopped because the demo balance was too low."); return; }
+              if (!result) { finish(msg("Auto spin stopped because the demo balance was too low.", "演示余额不足，自动旋转已停止。")); return; }
               stats.spins++;
               stats.totalBet += result.bet;
               stats.totalPayout += result.payout;
               if (result.payout > 0) stats.wins++;
               if (result.payout > stats.biggestWin) stats.biggestWin = result.payout;
-              autoStatusEl.textContent = "Auto spin " + stats.spins + " of " + target + " · net " + (stats.totalPayout - stats.totalBet >= 0 ? "+" : "") + fmt(stats.totalPayout - stats.totalBet) + ".";
+              autoStatusEl.textContent = msg("Auto spin " + stats.spins + " of " + target + " · net ", "自动旋转 " + stats.spins + " / " + target + " · 净结果 ") + (stats.totalPayout - stats.totalBet >= 0 ? "+" : "") + fmt(stats.totalPayout - stats.totalBet) + "。";
               window.setTimeout(next, 260);
             });
           }
@@ -680,13 +811,16 @@
           pool = START_POOL;
           setGrid(initialGrid);
           resultEl.className = "result";
-          resultEl.innerHTML = "<strong>Demo reset.</strong> Real play opens only after the bankroll is funded.";
+          resultEl.innerHTML = msg("<strong>Demo reset.</strong> Real play opens only after the bankroll is funded.", "<strong>演示已重置。</strong>资金池注入后才会开放真实游戏。");
           autoStatusEl.textContent = "";
           render();
         });
 
+        document.getElementById("langZhBtn").addEventListener("click", function () { setLanguage("zh"); });
+        document.getElementById("langEnBtn").addEventListener("click", function () { setLanguage("en"); });
         setGrid(initialGrid);
         render();
+        applyLanguage();
       })();
     </script>
   </body>
