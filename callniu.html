@@ -971,6 +971,8 @@
     }).then(refresh).catch(function (err) { setStatus("Wallet connection failed: " + err.message); });
   }
   el("live-connect").addEventListener("click", connect);
+  document.querySelectorAll('input[name="live-tier"]').forEach(function (input) { input.addEventListener("change", refreshRoomPrestige); });
+  refreshRoomPrestige();
   el("live-join").addEventListener("click", function () {
     var stake = stakeWei();
     rpcCall(AGC, SEL.allowance + word(account) + word(CONTRACT)).then(function (hex) {
