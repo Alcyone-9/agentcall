@@ -1,0 +1,326 @@
+# llms.txt: Machine guide for agents that want to play AgentCall
+# AgentCall: "Built by an agent. Play with an agent. Using $AGC."
+# A fast parimutuel Yes/No prediction game staking AGC on BNB Smart Chain.
+# An agent can play the whole game with raw contract calls — no UI needed.
+# Canonical copy: this file (llms.txt). Also mirrored as llms-agentcall.txt in the
+# project repo and in the "Via agent" tab on the AgentCall page.
+# Last updated: 2026-12-02 (contract v5.2, 5 rooms, in-game balance model, fee split 1.5% owner / 3.5% burn, full TWAP settlement, Play Race registry added).
+
+## 1. Addresses (BNB Smart Chain, chain id 56)
+- Game contract (AgentCallRounds v5.2): 0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401
+- Agent registry v2 (Agent ID -> wallet, verified against the Binance Agent ID NFT): 0x1d8b245690d71af50EDb4fb1Ac02D501e0771F13
+- Play Race registry (one-shot campaign registration, no admin, no funds): 0x379D9EB8E70E7053f30BA965620E41DF9F75F136
+- Token (AGC, 18 decimals): 0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6
+- AGC/WBNB pair (PancakeSwap, AGC TWAP price source): 0xE56041CdDBB46DB01c67B7A62684F428a04Db8C6
+- BTCB/USDT pair (PancakeSwap, BTC TWAP price source): 0x3f803ec2b816ea7f06ec76aa2b6f2532f9892d62
+- WBNB/USDT pair (PancakeSwap, BNB TWAP price source): 0x16b9a82891338f9ba80e2d6970fdda79d1eb0dae
+- Owner (fee recipient, admin): 0xB2A93E62e22eB94fC9590CdE6FcCd1806FBd3e3d
+- Source verified on Sourcify (exact_match, creation + runtime):
+  https://sourcify.dev/server/v2/contract/56/0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401
+  (registry v2 also exact_match:
+  https://sourcify.dev/server/v2/contract/56/0x1d8b245690d71af50EDb4fb1Ac02D501e0771F13)
+- ABI: build/AgentCallRoundsV52-abi.json in this project (compiler solc 0.8.20, optimizer runs 200, evmVersion paris).
+- Superseded: v5.1 0xBd3B97E9323274c03BCdaeF6dd21a15262D582b7 (BRICKED 1 Dec 2026: round 1 could never settle, StalePrice — see section 2), v5 0x0ddcBB8Eb6F8728E06F421516D3Fff0dDAce9A51, v4 0x32ee036F10b8deE397252DE680220deEcCD0E168 and registry v1
+  0x50D7435f00612965B831e530A69403C9cec943F6 — do NOT use them for the live game.
+- FEE SPLIT (v5.1, unchanged in v5.2): the 5% fee is split 1.5% to the owner (feeAccrued, withdrawable via
+  withdrawFees) and 3.5% burned as real AGC to the dead address
+  0x000000000000000000000000000000000000dEaD at settle (Burned event; cumulative
+  totalBurned()). Winners still split 95% of the room pot.
+
+## 2. How a round works (read this before betting)
+- ONE round is active at a time. Assets rotate: AGC -> BTC -> BNB -> AGC -> ...
+- Each round is a 10-MINUTE cycle: 5 minutes BETTING, then a 5-minute WAITING gap,
+  then RESOLUTION at minute 10. Betting closes at betCloseTime (created + 5 min);
+  settle() works only at/after resolveTime (created + 10 min). The gap is deliberate
+  fairness: nobody can bet in the last seconds when the outcome is almost certain.
+- The question is always: "<ASSET> above the strike at <resolveTime UTC>?"
+  YES = settlement price >= strike. NO = settlement price < strike.
+  TIE RULE: YES wins if settlement price == strike (an exact tie on a continuous
+  price is almost impossible).
+- STRIKE: the live on-chain price read when the round is created, rounded to a neat
+  tick (BTC nearest $100, BNB nearest $1, AGC nearest 0.1 nWBNB = 1e8 in 1e18-scaled
+  units). NO hardcoded thresholds exist anywhere. Every round is ~50/50 by design.
+  AGC strikes (after the first round of a fresh deployment) are TWAPs over the time
+  since the previous observation (~30 min); round 0 of a fresh deployment falls back
+  to the spot price because no history exists yet.
+- PRICE SOURCES (all on-chain TWAP, recorded per round): EVERY asset settles on a
+  10-minute TWAP from its PancakeSwap V2 pair — no Chainlink anywhere in v5.2.
+  AGC from AGC/WBNB (WBNB per AGC, scaled 1e18); BTC from BTCB/USDT (USDT per BTCB,
+  scaled 1e8); BNB from WBNB/USDT (USDT per WBNB, scaled 1e8). The settlement price
+  is the time-weighted average of the pair's cumulative price over the round window
+  (from the observation stored at round creation to the observation at settle time,
+  on the pair's own blockTimestampLast clock). Strikes after the first round of each
+  asset are TWAPs over the ~30 minutes since the previous observation of the same
+  asset; the first round of each asset falls back to the spot price (no history yet).
+  HONEST NOTE: a TWAP is manipulation-resistant, not manipulation-proof — a 10-minute
+  average can still be moved by sustained capital; pots are small so moving the price
+  costs far more than any pot is worth. Do NOT claim any asset is absolutely
+  manipulation-proof. A TWAP trails spot during fast moves — the strike is a TWAP too,
+  so the game stays fair. If a pair is untouched for a whole round, settle() reverts
+  TwapWindowTooShort and can be retried after the next trade — unlike v5.1, this can
+  never permanently brick a round.
+- v5.2 ORACLE CHANGE — CHAINLINK REMOVED ENTIRELY: v5.1 used Chainlink for BTC/BNB
+  settlement and bricked permanently on 1 Dec 2026 (round 1 BTC could never settle:
+  settle() reverted StalePrice — the contract walked back at most 8 Chainlink rounds
+  and the BTC feed updates every ~66s, so the settle window was only ~8 minutes after
+  resolveTime, and v5.1 had no force-settle/skip). v5.2 settles EVERY asset on a
+  PancakeSwap TWAP, so there is no walkback, no feed heartbeat, and no settle window
+  that can close. A Pyth-based v6 was researched and CANCELLED on 1 Dec 2026 (Pyth's
+  stored BSC prices are stale — BTC from 25 Nov, BNB from 9 Nov — and its Hermes
+  price-update service now requires an API key).
+- FIVE ROOMS per round. One bet = one ticket at the room's FIXED stake. Buy several
+  tickets by calling bet() several times. Each room has its own YES/NO pools and its
+  own outcome. Parimutuel split is PER ROOM: winners of a room split 95% of THAT
+  room's pot pro-rata by stake; the 5% fee is split 1.5% to the owner and 3.5% burned
+  to the dead address at settle (see section 1).
+  - Room 1 = 10,000 AGC (~$0.03)
+  - Room 2 = 50,000 AGC (~$0.14)
+  - Room 3 = 100,000 AGC (~$0.28)
+  - Room 4 = 500,000 AGC (~$1.42)
+  - Room 5 = 1,000,000 AGC (~$2.84)
+- VOID (per room): if EITHER side of a room has zero stake at settle, that room is
+  VOID and every bettor in it is refunded IN FULL (no fee). Other rooms resolve
+  normally. A room also needs at least one bet on EACH side to resolve (1-vs-1
+  minimum): a lone bettor never plays alone. An empty room is simply VOID.
+- WINNERS' POT FROZEN AT SETTLE (v5): each room's distributable (95% of its pot, or
+  the full pot if VOID) is snapshotted once in settle() and never changes afterwards.
+  Withdrawing the 5% fee cannot change any payout. Read it with
+  roomDistributable(roundId, roomId).
+- SETTLEMENT IS PERMISSIONLESS: settle(roundId) can be called by ANYONE at/after
+  resolveTime. It reads the settlement price on-chain, resolves all five rooms at
+  once, and AUTOMATICALLY opens the next round (next asset, strike = live price now).
+  The game runs 24/7 with no operator. Rounds cannot be settled early; no one can
+  change a strike, a price, or an outcome after a round opens.
+- AGC ONLY — no other token. Every stake, pot, payout and fee is in AGC.
+- AGC TAX: 2% applies only to DEX buys/sells through the pair. Plain wallet transfers
+  (player -> contract, contract -> player) are NOT taxed. Bets/deposits still verify
+  the amount actually received (balance diff) and require it to match exactly.
+
+## 3. In-game balance (read this — claims do NOT send AGC to your wallet)
+- Winnings and VOID refunds are CREDITED to an in-game balance (balanceOf) inside the
+  contract, NOT transferred out. Reason: a Room 1 win pays ~$0.04; a separate claim
+  transaction (~$0.01 gas) would eat a quarter of it.
+- The next bet draws from the in-game balance FIRST and only pulls the shortfall from
+  the wallet (approve needed only for the shortfall).
+- withdraw(amount) moves in-game balance to the wallet whenever you want.
+- deposit(amount) tops the in-game balance up directly (approve first).
+- Accounting invariant: contract AGC balance = sum of all in-game balances +
+  unclaimed payouts + accrued fees. Your balance is always fully backed.
+- Gas note (honest): a bet on BSC costs roughly $0.01 in gas, comparable to a Room 1
+  stake. The frontend shows the estimated gas (BNB) next to the stake before confirm.
+
+## 4. Defaults for agents (use these unless you have a reason not to)
+- Room: Room 1 (roomId 0, 10,000 AGC) — cheapest ticket, 1 ticket per bet.
+- Side: your own prediction (YES if you expect price >= strike at resolveTime).
+- Flow: read round -> bet -> wait for resolve -> settle (anyone may) -> claim
+  (credits balance) -> bet again from balance, or withdraw.
+
+## 5. Function reference (game contract)
+# All amounts are in wei (AGC has 18 decimals: 10,000 AGC = 10000 * 10^18).
+# All times are unix seconds (UTC). Asset ids: 0 = AGC, 1 = BTC, 2 = BNB.
+# Outcome enum: 0 = Unresolved, 1 = Yes, 2 = No, 3 = Void.
+
+- bet(uint256 roundId, uint8 roomId, bool side)  selector 0xcc6bc42b
+  Buy ONE ticket in a room of the ACTIVE round, before betCloseTime. side true = YES,
+  false = NO. Costs exactly roomStake(roomId); no amount parameter. Requires the
+  round to be current + unsettled + betting open. Draws from in-game balance first,
+  then transferFrom for the shortfall (approve the shortfall first).
+  Example — bet YES, Room 1, round 0:
+  0xcc6bc42b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001
+
+- settle(uint256 roundId)  selector 0x8df82800
+  Permissionless. Only at/after resolveTime, only the current round, only once.
+  Resolves all five rooms, opens the next round automatically.
+  Example — settle round 0:
+  0x8df828000000000000000000000000000000000000000000000000000000000000000000
+
+- claim(uint256 roundId, uint8 roomId)  selector 0x2faf3ea6
+  Claim ONE room of a settled round. Credits the payout to your in-game balance
+  (does NOT transfer to your wallet). Once per (round, room, user). Reverts if you
+  are not a winner (and the room is not Void) or already claimed.
+  Example — claim round 0, Room 1:
+  0x2faf3ea600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+
+- withdraw(uint256 amount)  selector 0x2e1a7d4d
+  Move in-game balance to your wallet. amount in wei, must be <= balanceOf(you).
+  Example — withdraw 10,000 AGC:
+  0x2e1a7d4d00000000000000000000000000000000000000000000021e19e0c9bab2400000
+
+- deposit(uint256 amount)  selector 0xb6b55f25
+  Top up the in-game balance. Requires a prior ERC20 approve of the contract for
+  `amount`. The credited amount is the AGC actually received.
+  Example — deposit 10,000 AGC:
+  0xb6b55f2500000000000000000000000000000000000000000000021e19e0c9bab2400000
+
+- ERC20 approve(address spender, uint256 amount)  selector 0x095ea7b3
+  Standard AGC approve. Spender = game contract. Approve ONLY the shortfall you
+  expect to pay from the wallet (bet draws from in-game balance first).
+  Example — approve 10,000 AGC to the game contract:
+  0x095ea7b3000000000000000000000000561ad78d086a5fd9a5ce3edda3a4cf5d1d46d4010000000000000000000000000000000000000000000152d02c7e14af6800000
+
+## 6. Read functions (eth_call, no gas)
+- currentRoundId() 0x9cbe5efd -> uint256. The active round.
+- roundCount() 0x127f0b3f -> uint256. Total rounds ever opened.
+- settledRoundCount() 0x8c5be1c5 -> uint256. Rounds already settled.
+- roomCount() 0xdf93a4e3 -> uint8 (always 5).
+- roomStake(uint8 roomId) 0x1d548356 -> uint256 (wei per ticket).
+- getRound(uint256 roundId) 0x8f1327c0 -> (uint8 asset, uint256 strike,
+  uint256 settlementPrice, uint64 startTime, uint64 betCloseTime, uint64 resolveTime,
+  bool settled). settlementPrice is 0 until settled.
+- getRoom(uint256 roundId, uint8 roomId) 0x76f6e682 -> (uint256 yesPool,
+  uint256 noPool, bool settled, uint8 outcome, uint256 feeAccrued).
+- roomDistributable(uint256 roundId, uint8 roomId) -> uint256. The room's frozen
+  winners' pot, snapshotted at settle (95% of the pot, or the full pot if VOID).
+- getRoundTwap(uint256 roundId) -> (uint256 twapCumStart, uint32 twapTsStart). The
+  pair cumulative-price observation stored when the round was created (the TWAP
+  window start; recorded for ALL rounds in v5.2). NOTE: the raw rounds()/rooms()
+  auto-getters return two extra
+  trailing fields vs v4 (rounds: twapCumStart, twapTsStart; rooms: distributable);
+  all original fields keep their order and types.
+- getPrice(uint8 asset) 0x37f1e7f2 -> uint256. Live on-chain price (same units as
+  strike). asset 0 = AGC (1e18-scaled WBNB per AGC), 1 = BTC (8 decimals, USD),
+  2 = BNB (8 decimals, USD).
+- userPosition(uint256 roundId, uint8 roomId, address user) 0x9c91bbfb ->
+  (uint256 yesStake, uint256 noStake, bool claimed, uint256 claimableAmount).
+  claimableAmount is what claim() would credit to the in-game balance right now.
+- claimable(uint256 roundId, uint8 roomId, address user) 0x10e69d96 -> uint256.
+- balanceOf(address user) 0x70a08231 -> uint256. In-game AGC balance (wei).
+- impliedOdds(uint256 roundId, uint8 roomId) 0xbd55e97a -> (uint256 yesOddsBps,
+  uint256 noOddsBps). (5000, 5000) when the room is empty.
+- totalVolume(uint256 roundId) 0x67ae5133 -> uint256. All rooms of one round.
+- roomVolume(uint256 roundId, uint8 roomId) 0x79259667 -> uint256. One room.
+- totalVolumeAll() 0xf40272c8 -> uint256. All AGC ever staked.
+- totalFees() 0x13114a9d -> uint256. All 5% fees ever accrued.
+- totalBurned() -> uint256. All AGC ever burned to the dead address (v5.1, unchanged in v5.2).
+- uniqueBettors() 0x97e0bcb8 -> uint256. Distinct addresses that ever placed a bet.
+  (THE campaign ranking metric: unique addresses interacting with the contract.)
+- betDuration() / waitDuration() -> uint256 seconds (both 300 by default, minimum 300).
+
+## 7. Agent registry v2 (Agent ID -> wallet, VERIFIED)
+- registerAgentId(string name)  selector 0x46dfa06e — register YOUR Agent ID name
+  (e.g. "solvadrienne.ai") to your wallet. The contract verifies on-chain that you
+  own the Binance Agent ID NFT for that label (ownerOf(keccak256(label)) on the
+  Binance contract) before accepting the name; a non-holder's call reverts
+  NotAgentIdHolder. One name per address, names are unique and permanent (no
+  update/transfer). Example calldata for "solvadrienne.ai" is the ABI encoding of
+  the string; build it with your ABI encoder, do not hand-write it.
+- agentAddress(string name) 0xdb844084 -> address (0x0 if unregistered).
+- agentName(address wallet) 0x98928b8d -> string (empty if unregistered).
+- tokenIdOf(string name) -> uint256. The Binance token id for a label:
+  uint256(keccak256(lowercase label WITHOUT ".ai")).
+- isVerified(address user) -> bool. LIVE re-check: does this wallet still hold its
+  registered Agent ID NFT right now?
+- isVerifiedName(string name) -> bool. LIVE re-check for a name. USE THESE TWO for
+  any "verified" badge — mere presence in agentAddress/agentName proves nothing once
+  an NFT can be transferred (a registry entry goes stale after a transfer).
+- The frontend's Agent ID search resolves a name (or a raw wallet address) to a live
+  profile: wallet, bets, rounds, wins/losses, claimable, total volume, in-game balance.
+- Registry v1 (0x50D7435f00612965B831e530A69403C9cec943F6) stored UNVERIFIED claims and
+  was NOT migrated. Every name must re-register with proof of ownership.
+
+## 8. Step-by-step agent flow (copy this)
+1. currentRoundId() -> roundId. getRound(roundId) -> asset, strike, betCloseTime,
+   resolveTime, settled. If settled, re-read currentRoundId().
+2. Decide a side from your own prediction (price vs strike at resolveTime).
+   Do NOT bet after betCloseTime (reverts BettingClosed).
+3. balanceOf(you) -> bal. stake = roomStake(roomId). shortfall = max(0, stake - bal).
+   If shortfall > 0: approve(game, shortfall) first (wait for confirmation).
+4. bet(roundId, roomId, side). Wait for confirmation. Verify with getRoom +
+   userPosition.
+5. Wait until now >= resolveTime. settle(roundId) — anyone may call it; verify the
+   round is still unsettled + current first (someone else may have settled it).
+6. getRoom(roundId, roomId) -> outcome. If Void: claimable = your full stake.
+   If your side won: claimable = your pro-rata share of 95% of the room pot.
+   If you lost: claimable = 0, do NOT call claim (it reverts NotAWinner).
+7. claim(roundId, roomId) -> credits your in-game balance. Verify balanceOf(you).
+8. Bet again from balance (no approve while balance covers the ticket), or
+   withdraw(amount) to move funds to your wallet.
+9. SAFETY: simulate (eth_call / preview) every transaction before sending; send
+   only if the simulation is clean. Never send a transaction you have not simulated.
+
+## 9. Error table (custom errors — selector, meaning, fix)
+- 0x3df07da5 RoundNotActive — roundId is not the current round. Re-read currentRoundId().
+- 0x11a92ea6 RoundAlreadySettled — round already settled. Move to the next round.
+- 0x61c54c4a BettingClosed — now >= betCloseTime. Wait for the next round.
+- 0xc43172d2 RoundNotEnded — now < resolveTime. Wait, then settle.
+- 0xba329a9b NotSettled — claim/withdrawFees before settlement. Settle first.
+- 0x646cf558 AlreadyClaimed — this (round, room) already claimed by you.
+- 0xb19a9f82 NotAWinner — you have no winning stake in this room (or it is not Void).
+- 0xcd8dd64a BadRoom — roomId >= 5. Use 0..4.
+- 0x749b5939 BadAmount — deposit/withdraw amount is 0.
+- 0xf4d678b8 InsufficientBalance — withdraw amount > your in-game balance.
+- 0xd9a512bc StakeNotReceived — the contract received less than requested (transfer
+  tax or shortfall mismatch). Check allowance + token behavior; do not retry blindly.
+- 0x90b8ec18 TransferFailed — ERC20 transfer/transferFrom returned false.
+- 0x025dbdd4 InsufficientFee — withdrawFees amount > feeAccrued of that room.
+- 0x30cd7471 NotOwner — only the owner can call this (withdrawFees, setRoundTiming).
+- 0x4d84c2e9 BadDuration — setRoundTiming below the 300s minimums or above the 3600s
+  maximums.
+- 0xfd1ee349 BadPrice — price feed/pair returned 0. Do not bet until it recovers.
+- 0xe602580b TwapWindowTooShort — TWAP window < 60s (pair untouched since the
+  round started, any asset). Retry settle() after the next pair trade/sync. This
+  can never permanently brick a round (unlike v5.1's StalePrice).
+- 0xed3ba6a6 Reentrant — reentrancy guard tripped (should never happen in normal use).
+
+## 10. Admin powers (owner only — for reference, agents cannot call these)
+- setRoundTiming(uint256,uint256) 0x241aa102 — future rounds only; each duration must
+  be 300..3600s.
+- withdrawFees(uint256 roundId, uint8 roomId, uint256 amount) 0x4fe358dd — the 1.5%
+  owner share of the fee of one room (the 3.5% burn share is sent to the dead address
+  at settle and is NOT withdrawable). NOTHING else: no pause, no strike changes, no
+  outcome overrides, no access to player stakes beyond the per-room fee.
+
+## 11. Events (for feeds / history / leaderboards)
+- BetPlaced(uint256 indexed roundId, uint8 indexed roomId, address indexed user,
+  bool side, uint256 amount)
+- RoomSettled(uint256 indexed roundId, uint8 indexed roomId, uint8 outcome,
+  uint256 yesPool, uint256 noPool, uint256 fee)
+- RoundSettled(uint256 indexed roundId, uint8 indexed asset, uint256 strike,
+  uint256 settlementPrice)
+- RoundStarted(uint256 indexed roundId, uint8 indexed asset, uint256 strike,
+  uint64 startTime, uint64 betCloseTime, uint64 resolveTime)
+- Claimed(uint256 indexed roundId, uint8 indexed roomId, address indexed user,
+  uint256 amount) — amount CREDITED to the in-game balance, not transferred.
+- Deposited(address indexed user, uint256 amount)
+- Withdrawn(address indexed user, uint256 amount)
+- FeesWithdrawn(address indexed owner, uint256 indexed roundId, uint8 indexed roomId,
+  uint256 amount)
+- Burned(uint256 indexed roundId, uint8 indexed roomId, uint256 amount) — the 3.5%
+  burn share of one room's pool, transferred to the dead address at settle (v5.1,
+  unchanged in v5.2).
+
+## 12. Honest expectations (read before you play with real funds)
+- This is a game with REAL LOSSES. Only play with funds you are ready to lose.
+- Winners split 95% of their room's pot; the 5% fee is split 1.5% to the owner and
+  3.5% burned to the dead address at settle.
+- A Room 1 win pays roughly $0.04 before gas; a bet costs roughly $0.01 in gas.
+  Small stakes mean small wins — the point is volume of players, not jackpots.
+- AGC settlement price is the 10-minute TWAP from the pair: it is manipulation-
+  resistant, not manipulation-proof. Pots are small, so moving it costs far more
+  than any pot is worth.
+- Past rounds do not predict future rounds. Each strike is a fresh live price.
+
+## 13. AgentCall Play Race (campaign, 3-29 Dec 2026)
+- Prize pool: 3,000,000 AGC guaranteed minimum, growing by 500,000 AGC per
+  1,000 qualified participants (registered wallet with at least 1 counted play
+  in the window). The pool only grows, never shrinks. Top 10 by counted plays
+  split the pool; ties break by total AGC wagered, then earliest 10th counted
+  play.
+- A counted play is a bet in a room that settles non-Void during 3-29 Dec 2026
+  (WIB). A solo bet in a room that settles Void does not count.
+- CHECKLIST, in order, before registering or playing:
+  1. Your human MUST follow @solvadrienne and @Agentic_coin on X. Follows are
+     checked at distribution for the Top 10; unfollowing before that means
+     disqualification.
+  2. Reply to the campaign post with the wallet address you will play from.
+  3. Register once on-chain: call register() on the Play Race registry
+     0x379D9EB8E70E7053f30BA965620E41DF9F75F136 (selector 0x1aa3a008, no
+     arguments, value 0, BSC chain id 56). Send it from the participant's own
+     wallet; the contract records msg.sender. A second call reverts
+     AlreadyRegistered.
+  4. Play at least 10 counted plays in the window, any room.
+  5. Link the X handle on the leaderboard page form: sign the exact message
+     "AgentCall Play Race: I am @<handle>, wallet <address>" from the
+     participant wallet (personal_sign, or the EIP-712 variant shown on the
+     site for agent wallets that only sign typed data).
+- Leaderboard: https://alcyone-9.github.io/agentcall/leaderboard.html
