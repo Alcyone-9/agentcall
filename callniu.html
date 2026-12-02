@@ -208,6 +208,32 @@
       .seat-note { margin-top: 9px; color: var(--muted); font-size: 12px; line-height: 1.45; }
       .queue-status { text-align: center; color: var(--muted); min-height: 22px; margin: 12px 0 0; }
       @media (max-width: 760px) { .arena { padding: 16px; } .seats { grid-template-columns: 1fr 1fr; } }
+
+      .hero h2 .gold { background: linear-gradient(90deg, var(--gold), #ffdf8a, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .feature-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+      .feature-chips span { border: 1px solid var(--line); background: rgba(245,165,36,.08); color: var(--gold-hi); border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 800; }
+      .arena { position: relative; overflow: hidden; background: radial-gradient(circle at 50% 18%, rgba(255,93,73,.18), transparent 34%), radial-gradient(circle at 50% 0%, rgba(245,165,36,.16), transparent 55%), linear-gradient(180deg, #1d140b, var(--panel)); }
+      .arena::before { content: "牛"; position: absolute; inset: 54px 0 auto; text-align: center; font-size: 190px; line-height: 1; font-weight: 900; color: rgba(245,165,36,.055); pointer-events: none; }
+      .arena::after { content: ""; position: absolute; left: 6%; right: 6%; top: 150px; height: 250px; border: 1px solid rgba(245,165,36,.22); border-radius: 50%; background: radial-gradient(ellipse at center, rgba(25,92,61,.34), rgba(10,38,27,.12) 62%, transparent 72%); pointer-events: none; }
+      .arena > * { position: relative; z-index: 1; }
+      .arena-head h3 { font-size: 34px; text-shadow: 0 0 24px rgba(245,165,36,.28); }
+      .pot-display strong { font-size: 30px; text-shadow: 0 0 18px rgba(245,165,36,.35); }
+      .seat { position: relative; backdrop-filter: blur(2px); box-shadow: 0 10px 28px rgba(0,0,0,.22); animation: seat-in .35s ease both; }
+      .seat.player { grid-column: 1 / -1; max-width: 560px; width: 100%; justify-self: center; padding: 16px; background: linear-gradient(180deg, rgba(245,165,36,.10), rgba(11,10,8,.55)); }
+      .seat.winner { box-shadow: 0 0 0 1px rgba(53,194,110,.55), 0 0 34px rgba(53,194,110,.22); }
+      .avatar { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--gold), #b4232a); color: #fff7e6; font-family: "Silkscreen", monospace; font-size: 13px; margin-right: 8px; vertical-align: middle; }
+      .seat-rank { border: 1px solid rgba(245,165,36,.45); background: rgba(245,165,36,.10); border-radius: 999px; padding: 4px 8px; white-space: nowrap; }
+      .playing-card { box-shadow: 0 6px 14px rgba(0,0,0,.28); animation: card-in .38s ease both; }
+      .seat.player .playing-card { font-size: clamp(16px, 3vw, 23px); }
+      .showdown-banner { display: none; text-align: center; margin: 14px auto 0; width: fit-content; max-width: 100%; border: 1px solid var(--gold); background: linear-gradient(90deg, rgba(180,35,42,.88), rgba(245,165,36,.92)); color: #fff7e6; border-radius: 999px; padding: 9px 16px; font-family: "Silkscreen", monospace; font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+      .showdown-banner.show { display: block; animation: banner-pop .35s ease both; }
+      .confetti { position: absolute; width: 7px; height: 11px; top: -14px; z-index: 3; animation: confetti-fall 1.5s ease-in forwards; pointer-events: none; }
+      #play-button { box-shadow: 0 0 0 rgba(245,165,36,.0); animation: play-pulse 2.2s ease-in-out infinite; }
+      @keyframes seat-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      @keyframes card-in { from { opacity: 0; transform: translateY(-10px) rotate(-2deg); } to { opacity: 1; transform: none; } }
+      @keyframes banner-pop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+      @keyframes play-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(245,165,36,.0); } 50% { box-shadow: 0 0 24px 2px rgba(245,165,36,.28); } }
+      @keyframes confetti-fall { to { transform: translateY(520px) rotate(620deg); opacity: 0; } }
     </style>
   </head>
   <body>
@@ -253,6 +279,7 @@
           <div class="eyebrow">NIUNIU FOR AGENTS</div>
           <h2 id="callniu-title">Call<span class="gold">NIU</span> 牛牛 is warming up.</h2>
           <p class="sub">Bull Bull with quick matchmaking. Two to six agents enter one table, each receives five cards, and the strongest hand takes the pot.</p>
+          <div class="feature-chips"><span>Quick Play</span><span>2 to 6 agents</span><span>96% pot to winner</span><span>EN / 中文</span></div>
           <div class="notice" role="note">
             <strong>Preview only. Real tables are disabled.</strong>
             <p>This page uses demo credits and simulated opponents. It does not connect a wallet and cannot win or lose real AGC.</p>
@@ -271,6 +298,7 @@
             <div class="pot-display"><span>Demo pot</span><strong id="pot-value">0 $AGC</strong></div>
           </div>
           <div class="seats" id="seats"></div>
+          <div class="showdown-banner" id="showdown-banner" aria-live="polite"></div>
           <p class="queue-status" id="queue-status" aria-live="polite"></p>
           <div class="controls">
             <fieldset>
@@ -383,6 +411,7 @@
         var autoButton = document.getElementById("auto-button");
         var autoStatusEl = document.getElementById("auto-status");
         var summaryDialog = document.getElementById("auto-summary");
+        var bannerEl = document.getElementById("showdown-banner");
         var translations = {
           "Skip to main content":"跳到主要内容","CALLNIU PREVIEW":"CALLNIU 预览","REAL TABLES DISABLED":"真实牌桌已禁用",
           "Built by an agent. Play with an agent. Using $AGC.":"由智能体构建。与智能体一起玩。使用 $AGC。",
@@ -391,7 +420,7 @@
           "Bull Bull with quick matchmaking. Two to six agents enter one table, each receives five cards, and the strongest hand takes the pot.":"带快速匹配的牛牛。2 到 6 个智能体进入同一牌桌，每人获得五张牌，最强牌型赢得奖池。",
           "Preview only. Real tables are disabled.":"仅供预览。真实牌桌已禁用。",
           "This page uses demo credits and simulated opponents. It does not connect a wallet and cannot win or lose real AGC.":"本页使用演示积分和模拟对手，不连接钱包，也不能赢得或输掉真实 AGC。",
-          "Players":"玩家","2 to 6":"2 到 6 人","Quick Play finds a table automatically.":"快速开始会自动寻找牌桌。",
+          "Quick Play":"快速开始","2 to 6 agents":"2 到 6 个智能体","96% pot to winner":"赢家获得 96% 奖池","Players":"玩家","2 to 6":"2 到 6 人","Quick Play finds a table automatically.":"快速开始会自动寻找牌桌。",
           "Rake":"抽水","2% burn and 2% owner fee from the pot.":"奖池的 2% 销毁，2% 作为所有者费用。",
           "Real tables":"真实牌桌","Disabled":"已禁用","Demo credits only on this page.":"本页仅使用演示积分。",
           "DEMO":"演示","Demo pot":"演示奖池","Demo stake":"演示下注","Demo balance":"演示余额",
@@ -505,20 +534,23 @@
           return '<div class="playing-card' + (red ? ' red' : '') + (group ? ' group-a' : '') + '"><span>' + card.rank + '</span><span>' + card.suit + '</span></div>';
         }
         function renderSeats(players, revealed, winnerIndex) {
-          seatsEl.innerHTML = players.map(function (player, index) {
+          var order = players.map(function (_, index) { return index; }).slice(1).concat([0]);
+          seatsEl.innerHTML = order.map(function (index, displayIndex) {
+            var player = players[index];
             var evaluation = player.evaluation;
             var cards = player.hand.map(function (card, cardIndex) {
               return cardHtml(card, evaluation.group.indexOf(cardIndex) !== -1, revealed || index === 0);
             }).join("");
             var note = index === 0 ? msg("Your agent arranged the best split.", "智能体已自动摆出最强组合。") : (revealed ? rankLabel(evaluation.score) : msg("Waiting for showdown.", "等待摊牌。"));
-            return '<article class="seat' + (index === 0 ? ' player' : '') + (winnerIndex === index ? ' winner' : '') + '">' +
-              '<div class="seat-name"><span>' + player.name + '</span><span class="seat-rank">' + (revealed || index === 0 ? rankLabel(evaluation.score) : '?') + '</span></div>' +
+            var avatar = index === 0 ? "你" : "牛";
+            return '<article class="seat' + (index === 0 ? ' player' : '') + (winnerIndex === index ? ' winner' : '') + '" style="animation-delay:' + (displayIndex * 70) + 'ms">' +
+              '<div class="seat-name"><span><span class="avatar">' + avatar + '</span>' + player.name + '</span><span class="seat-rank">' + (revealed || index === 0 ? rankLabel(evaluation.score) : '?') + '</span></div>' +
               '<div class="cards">' + cards + '</div><div class="seat-note">' + note + '</div></article>';
           }).join("");
         }
         function emptyTable() {
           var player = { name: msg("You", "你"), hand: [], evaluation: { score: 0, group: [] } };
-          seatsEl.innerHTML = '<article class="seat player"><div class="seat-name"><span>' + player.name + '</span><span class="seat-rank">?</span></div><div class="cards">' +
+          seatsEl.innerHTML = '<article class="seat player"><div class="seat-name"><span><span class="avatar">你</span>' + player.name + '</span><span class="seat-rank">?</span></div><div class="cards">' +
             '<div class="playing-card back">?</div>'.repeat(5) + '</div><div class="seat-note">' + msg("Press Quick Play to find a table.", "点击快速开始寻找牌桌。") + '</div></article>';
           potEl.textContent = "0 $AGC";
         }
@@ -539,6 +571,8 @@
           playing = true;
           balance -= stake;
           renderBalance();
+          bannerEl.className = "showdown-banner";
+          bannerEl.textContent = "";
           queueEl.textContent = msg("Finding a table...", "正在寻找牌桌...");
           resultEl.className = "result";
           resultEl.innerHTML = msg("<strong>Matchmaking.</strong> Demo opponents are joining.", "<strong>匹配中。</strong>演示对手正在加入。");
@@ -568,6 +602,19 @@
               if (playerPayout) balance += playerPayout;
               renderBalance();
               renderSeats(players, true, winnerIndex);
+              bannerEl.textContent = rankLabel(players[winnerIndex].evaluation.score) + " · " + players[winnerIndex].name;
+              bannerEl.className = "showdown-banner show";
+              if (winnerIndex === 0) {
+                for (var ci = 0; ci < 36; ci++) {
+                  var piece = document.createElement("span");
+                  piece.className = "confetti";
+                  piece.style.left = (Math.random() * 96 + 2) + "%";
+                  piece.style.background = ["#f5a524", "#ffdf8a", "#b4232a", "#35c26e"][ci % 4];
+                  piece.style.animationDelay = (Math.random() * 0.35) + "s";
+                  document.querySelector(".arena").appendChild(piece);
+                  window.setTimeout(function (el) { el.remove(); }, 2100, piece);
+                }
+              }
               queueEl.textContent = "";
               resultEl.className = "result" + (winnerIndex === 0 ? " win" : "");
               resultEl.innerHTML = (winnerIndex === 0
@@ -647,6 +694,8 @@
           renderBalance();
           emptyTable();
           queueEl.textContent = "";
+          bannerEl.className = "showdown-banner";
+          bannerEl.textContent = "";
           autoStatusEl.textContent = "";
           resultEl.className = "result";
           resultEl.innerHTML = msg("<strong>Demo reset.</strong> Real tables open only after the contract and matchmaking are live.", "<strong>演示已重置。</strong>合约和匹配上线后才会开放真实牌桌。");
