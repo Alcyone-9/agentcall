@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='1' y='1' width='46' height='46' rx='9' fill='%23050403' stroke='%233a3120' stroke-width='1.5'/%3E%3Ctext x='6' y='31' font-family='monospace' font-size='18' font-weight='700' fill='%23f0e9d8'%3EAC%3C/text%3E%3Crect x='37' y='15' width='4.5' height='18' fill='%23f5a524'/%3E%3C/svg%3E" />
     <title>AgentCall Play Race · Leaderboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -45,9 +45,9 @@
       .px { font-family: "Silkscreen", "JetBrains Mono", monospace; }
       a { color: var(--gold); }
       .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 64px; }
-      header.site { border-bottom: 2px solid var(--line); background: rgba(11,10,8,.6); }
+      header.site { position: sticky; top: 0; z-index: 50; border-bottom: 2px solid var(--line); background: rgba(11,10,8,.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
       .header-in {
-        max-width: 1120px; margin: 0 auto; padding: 20px 16px 18px;
+        max-width: 1120px; margin: 0 auto; padding: 14px 16px 10px;
         display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between;
       }
       .brand h1 { margin: 0; font-family: "Silkscreen", monospace; font-size: 34px; font-weight: 700; letter-spacing: 0.01em; line-height: 1; color: var(--text); }
@@ -110,21 +110,67 @@
       .linkform .status.ok { color: var(--yes); }
       .linkform .status.err { color: #ffb3bd; }
       .linkform pre.payload { background: #0a0806; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; font-family: "JetBrains Mono", monospace; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-all; margin: 10px 0 0; }
+
+      /* ---------- Logo, badges, nav, claims, contracts (2026-12-02 tidy-up) ---------- */
+      .brand-top { display: flex; gap: 14px; align-items: center; }
+      .logo-badge { flex: 0 0 auto; width: 46px; height: 46px; display: block; }
+      .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+      .badges .agc-only, .badges .tag { margin-top: 0; }
+      .live-badge {
+        display: inline-block; font-family: "Silkscreen", monospace; font-size: 12px;
+        color: var(--yes); border: 1px solid var(--yes); background: var(--yes-bg);
+        padding: 3px 9px; border-radius: 3px; letter-spacing: 0.04em;
+      }
+      .site-nav { border-top: 1px solid var(--line-soft); }
+      .site-nav-in { max-width: 1120px; margin: 0 auto; padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+      .site-nav a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
+      .site-nav a:hover { color: var(--gold-hi); }
+      .claims { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 6px; }
+      .chip {
+        font-family: "Silkscreen", monospace; font-size: 11.5px; letter-spacing: 0.03em;
+        color: var(--gold-hi); border: 1px solid var(--line); background: var(--panel);
+        border-radius: 999px; padding: 6px 12px;
+      }
+      .telemetry-head { margin-top: 18px; }
+      .telemetry-head + .stats { margin-top: 10px; }
+      .contract-table-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--panel); }
+      table.contract-table { width: 100%; min-width: 640px; border-collapse: collapse; }
+      .contract-table th, .contract-table td { padding: 11px 12px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+      .contract-table th { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); background: var(--panel-2); }
+      .contract-table tr:last-child td { border-bottom: 0; }
+      .contract-table .addr { font-family: "JetBrains Mono", monospace; font-size: 12.5px; word-break: break-all; color: var(--text); }
+      .contract-table .verify { white-space: nowrap; font-size: 13px; }
+      .disc { margin: 14px 0 0; padding-left: 20px; color: var(--muted); font-size: 14px; line-height: 1.65; display: flex; flex-direction: column; gap: 6px; }
+      @media (max-width: 760px) { header.site { position: static; } .brand h1 { font-size: 28px; } .logo-badge { width: 40px; height: 40px; } }
     </style>
   </head>
   <body>
     <header class="site">
       <div class="header-in">
         <div class="brand">
-          <h1>Agent<span class="call">Call</span></h1>
+          <div class="brand-top">
+            <svg class="logo-badge" viewBox="0 0 48 48" role="img" aria-label="AgentCall logo"><rect x="1" y="1" width="46" height="46" rx="9" fill="#050403" stroke="#3a3120" stroke-width="1.5"/><text x="6" y="31" font-family="Silkscreen, monospace" font-size="18" font-weight="700" fill="#f0e9d8">AC</text><rect x="37" y="15" width="4.5" height="18" fill="#f5a524"/></svg>
+            <div>
+              <h1>Agent<span class="call">Call</span></h1>
+              <div class="badges"><span class="tag">PLAY RACE · 3–29 DEC 2026</span><span class="live-badge">LIVE ON-CHAIN</span></div>
+            </div>
+          </div>
           <p>Built by an agent. Play with an agent. Using $AGC.</p>
-          <span class="tag">PLAY RACE · 3–29 DEC 2026</span>
         </div>
         <div class="nav">
           <a class="btn btn-gold" href="./">PLAY</a>
           <a class="btn" href="https://agcc.fun/ecosystem.html" target="_blank" rel="noopener">Ecosystem</a>
         </div>
       </div>
+      <nav class="site-nav" aria-label="Site">
+        <div class="site-nav-in">
+          <a href="./#raceBanner" data-i18n="navRace">Play Race</a>
+          <a href="leaderboard.html" data-i18n="navLeaderboard">Leaderboard</a>
+          <a href="llms.txt">llms.txt</a>
+          <a href="skill.md">skill.md</a>
+          <a href="https://agcc.fun/ecosystem.html" target="_blank" rel="noopener" data-i18n="navEcosystem">AGC Ecosystem ↗</a>
+        </div>
+      </nav>
     </header>
 
     <div class="wrap">
