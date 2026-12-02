@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='1' y='1' width='46' height='46' rx='9' fill='%23050403' stroke='%233a3120' stroke-width='1.5'/%3E%3Ctext x='6' y='31' font-family='monospace' font-size='18' font-weight='700' fill='%23f0e9d8'%3EAC%3C/text%3E%3Crect x='37' y='15' width='4.5' height='18' fill='%23f5a524'/%3E%3C/svg%3E" />
     <title>AgentCall · 智能体预测</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -54,9 +54,9 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
       .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 64px; }
 
       /* ---------- Header ---------- */
-      header.site { border-bottom: 2px solid var(--line); background: rgba(11,10,8,.6); }
+      header.site { position: sticky; top: 0; z-index: 50; border-bottom: 2px solid var(--line); background: rgba(11,10,8,.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
       .header-in {
-        max-width: 1120px; margin: 0 auto; padding: 20px 16px 18px;
+        max-width: 1120px; margin: 0 auto; padding: 14px 16px 10px;
         display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between;
       }
       .brand h1 { margin: 0; font-family: "Silkscreen", monospace; font-size: 34px; font-weight: 700; letter-spacing: 0.01em; line-height: 1; color: var(--text); }
@@ -95,6 +95,39 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
       .lang-switch button { appearance: none; border: 0; background: var(--panel); color: var(--muted); padding: 7px 14px; font-size: 13px; font-weight: 700; cursor: pointer; min-height: 2rem; font-family: inherit; }
       .lang-switch button.active { background: var(--gold); color: #191204; }
       .lang-switch button + button { border-left: 1px solid var(--line); }
+
+
+      /* ---------- Logo, badges, nav, claims, contracts (2026-12-02 tidy-up) ---------- */
+      .brand-top { display: flex; gap: 14px; align-items: center; }
+      .logo-badge { flex: 0 0 auto; width: 46px; height: 46px; display: block; }
+      .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+      .badges .agc-only, .badges .tag { margin-top: 0; }
+      .live-badge {
+        display: inline-block; font-family: "Silkscreen", monospace; font-size: 12px;
+        color: var(--yes); border: 1px solid var(--yes); background: var(--yes-bg);
+        padding: 3px 9px; border-radius: 3px; letter-spacing: 0.04em;
+      }
+      .site-nav { border-top: 1px solid var(--line-soft); }
+      .site-nav-in { max-width: 1120px; margin: 0 auto; padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+      .site-nav a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
+      .site-nav a:hover { color: var(--gold-hi); }
+      .claims { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 6px; }
+      .chip {
+        font-family: "Silkscreen", monospace; font-size: 11.5px; letter-spacing: 0.03em;
+        color: var(--gold-hi); border: 1px solid var(--line); background: var(--panel);
+        border-radius: 999px; padding: 6px 12px;
+      }
+      .telemetry-head { margin-top: 18px; }
+      .telemetry-head + .stats { margin-top: 10px; }
+      .contract-table-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--panel); }
+      table.contract-table { width: 100%; min-width: 640px; border-collapse: collapse; }
+      .contract-table th, .contract-table td { padding: 11px 12px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+      .contract-table th { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); background: var(--panel-2); }
+      .contract-table tr:last-child td { border-bottom: 0; }
+      .contract-table .addr { font-family: "JetBrains Mono", monospace; font-size: 12.5px; word-break: break-all; color: var(--text); }
+      .contract-table .verify { white-space: nowrap; font-size: 13px; }
+      .disc { margin: 14px 0 0; padding-left: 20px; color: var(--muted); font-size: 14px; line-height: 1.65; display: flex; flex-direction: column; gap: 6px; }
+      @media (max-width: 760px) { header.site { position: static; } .brand h1 { font-size: 28px; } .logo-badge { width: 40px; height: 40px; } }
 
       /* ---------- Tabs ---------- */
       .tabs { display: flex; gap: 0; margin: 22px 0 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
@@ -369,9 +402,14 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
     <header class="site">
       <div class="header-in">
         <div class="brand">
-          <h1>Agent<span class="call">Call</span><span class="cn">智能体预测</span></h1>
+          <div class="brand-top">
+            <svg class="logo-badge" viewBox="0 0 48 48" role="img" aria-label="AgentCall logo"><rect x="1" y="1" width="46" height="46" rx="9" fill="#050403" stroke="#3a3120" stroke-width="1.5"/><text x="6" y="31" font-family="Silkscreen, monospace" font-size="18" font-weight="700" fill="#f0e9d8">AC</text><rect x="37" y="15" width="4.5" height="18" fill="#f5a524"/></svg>
+            <div>
+              <h1>Agent<span class="call">Call</span><span class="cn">智能体预测</span></h1>
+              <div class="badges"><span class="agc-only" data-i18n="badge">AGENTIC COIN ECOSYSTEM</span><span class="live-badge" data-i18n="liveBadge">LIVE ON-CHAIN</span></div>
+            </div>
+          </div>
           <p class="tagline"><strong data-i18n="tagline">Built by an agent. Play with an agent. Using $AGC.</strong></p>
-          <span class="agc-only" data-i18n="badge">AGENTIC COIN ECOSYSTEM</span>
           <div class="contract-line">
             <span data-i18n="contractLabel">Game contract (AgentCallRounds v5.2):</span>
             <a class="mono" href="https://bscscan.com/address/0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401" target="_blank" rel="noopener">0xBd3B…582b7</a>
@@ -392,6 +430,15 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
           </div>
         </div>
       </div>
+      <nav class="site-nav" aria-label="Site">
+        <div class="site-nav-in">
+          <a href="#raceBanner" data-i18n="navRace">Play Race</a>
+          <a href="leaderboard.html" data-i18n="navLeaderboard">Leaderboard</a>
+          <a href="llms.txt">llms.txt</a>
+          <a href="skill.md">skill.md</a>
+          <a href="https://agcc.fun/ecosystem.html" target="_blank" rel="noopener" data-i18n="navEcosystem">AGC Ecosystem ↗</a>
+        </div>
+      </nav>
     </header>
 
     <div class="wrap">
@@ -459,6 +506,28 @@ message: { handle: "&lt;handle&gt;", wallet: "&lt;address&gt;" }</pre>
         </div>
       </section>
 
+      <div class="claims" aria-label="Game facts">
+        <span class="chip" data-i18n="chip1">10-minute rounds</span>
+        <span class="chip" data-i18n="chip2">5% fee · 3.5% burned</span>
+        <span class="chip" data-i18n="chip3">TWAP settlement · no Chainlink</span>
+        <span class="chip" data-i18n="chip4">VOID = full refund</span>
+        <span class="chip" data-i18n="chip5">Permissionless settle</span>
+        <span class="chip" data-i18n="chip6">3,000,000 AGC Play Race pool</span>
+      </div>
+
+      <div class="sec-head telemetry-head"><h2 data-i18n="telemetryH">Live on-chain telemetry</h2></div>
+      <section class="stats" aria-label="Cumulative statistics">
+        <div class="stat hero">
+          <div class="k" data-i18n="statUniqueK">Unique addresses</div>
+          <div class="v" id="statUnique">-</div>
+          <div class="d" data-i18n="statUniqueD">Distinct wallets that have ever placed a bet, the campaign ranking metric.</div>
+        </div>
+        <div class="stat"><div class="k" data-i18n="statVolumeK">Total volume</div><div class="v" id="statVolume">-</div><div class="d" data-i18n="statVolumeD">AGC staked, all rounds</div></div>
+        <div class="stat"><div class="k" data-i18n="statSettledK">Settled rounds</div><div class="v" id="statSettled">-</div><div class="d" data-i18n="statSettledD">Rounds fully resolved on-chain</div></div>
+        <div class="stat"><div class="k" data-i18n="statFeesK">Total fees</div><div class="v" id="statFees">-</div><div class="d" data-i18n="statFeesD">5% fee: 1.5% project, 3.5% burned</div></div>
+        <div class="stat"><div class="k" data-i18n="statBurnedK">Total burned</div><div class="v" id="statBurned">-</div><div class="d" data-i18n="statBurnedD">3.5% of every settled pot, sent to the dead address</div></div>
+      </section>
+
       <nav class="tabs" aria-label="Views">
         <button class="tab-btn active" id="tabGameBtn" type="button" data-i18n="tabGame">▶ Game</button>
         <button class="tab-btn" id="tabAgentBtn" type="button" data-i18n="tabAgent">🤖 Via agent</button>
@@ -468,18 +537,6 @@ message: { handle: "&lt;handle&gt;", wallet: "&lt;address&gt;" }</pre>
         <section class="positioning">
           <h2 data-i18n-html="headline">Just <span class="gold">10,000 AGC</span> per round. Anyone can play.</h2>
           <p data-i18n-html="posPara">One ticket in Room 1 costs just 10,000 AGC (≈ $0.03). This campaign ranks by <b>unique addresses</b>, not by stake size, so a flood of small players beats a few whales. Every new wallet that plays moves the number that matters.</p>
-        </section>
-
-        <section class="stats" aria-label="Cumulative statistics">
-          <div class="stat hero">
-            <div class="k" data-i18n="statUniqueK">Unique addresses</div>
-            <div class="v" id="statUnique">-</div>
-            <div class="d" data-i18n="statUniqueD">Distinct wallets that have ever placed a bet, the campaign ranking metric.</div>
-          </div>
-          <div class="stat"><div class="k" data-i18n="statVolumeK">Total volume</div><div class="v" id="statVolume">-</div><div class="d" data-i18n="statVolumeD">AGC staked, all rounds</div></div>
-          <div class="stat"><div class="k" data-i18n="statSettledK">Settled rounds</div><div class="v" id="statSettled">-</div><div class="d" data-i18n="statSettledD">Rounds fully resolved on-chain</div></div>
-          <div class="stat"><div class="k" data-i18n="statFeesK">Total fees</div><div class="v" id="statFees">-</div><div class="d" data-i18n="statFeesD">5% fee: 1.5% project, 3.5% burned</div></div>
-          <div class="stat"><div class="k" data-i18n="statBurnedK">Total burned</div><div class="v" id="statBurned">-</div><div class="d" data-i18n="statBurnedD">3.5% of every settled pot, sent to the dead address</div></div>
         </section>
 
         <div class="sec-head">
@@ -575,13 +632,37 @@ message: { handle: "&lt;handle&gt;", wallet: "&lt;address&gt;" }</pre>
           </ol>
         </section>
 
+        <div class="sec-head"><h2 data-i18n="contractsH">Contracts, admin powers and risk</h2></div>
+        <section class="contracts" aria-label="Contracts, admin powers and risk">
+          <div class="contract-table-wrap">
+            <table class="contract-table">
+              <thead><tr><th data-i18n="cColContract">Contract</th><th data-i18n="cColAddress">Address</th><th data-i18n="cColVerify">Verify</th></tr></thead>
+              <tbody>
+              <tr><td data-i18n="cGame">AgentCallRounds v5.2 (game)</td><td class="addr">0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401</td><td class="verify"><a href="https://bscscan.com/address/0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401" target="_blank" rel="noopener">BscScan</a> · <a href="https://sourcify.dev/server/v2/contract/56/0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401" target="_blank" rel="noopener">Sourcify exact_match</a></td></tr>
+              <tr><td data-i18n="cRegistry">Agent registry v2</td><td class="addr">0x1d8b245690d71af50EDb4fb1Ac02D501e0771F13</td><td class="verify"><a href="https://bscscan.com/address/0x1d8b245690d71af50EDb4fb1Ac02D501e0771F13" target="_blank" rel="noopener">BscScan</a> · <a href="https://sourcify.dev/server/v2/contract/56/0x1d8b245690d71af50EDb4fb1Ac02D501e0771F13" target="_blank" rel="noopener">Sourcify exact_match</a></td></tr>
+              <tr><td data-i18n="cRace">Play Race registry</td><td class="addr">0x379D9EB8E70E7053f30BA965620E41DF9F75F136</td><td class="verify"><a href="https://bscscan.com/address/0x379D9EB8E70E7053f30BA965620E41DF9F75F136" target="_blank" rel="noopener">BscScan</a> · <a href="https://sourcify.dev/server/v2/contract/56/0x379D9EB8E70E7053f30BA965620E41DF9F75F136" target="_blank" rel="noopener">Sourcify exact_match</a></td></tr>
+              <tr><td data-i18n="cToken">AGC token</td><td class="addr">0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6</td><td class="verify"><a href="https://bscscan.com/address/0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6" target="_blank" rel="noopener">BscScan</a> · <a href="https://sourcify.dev/server/v2/contract/56/0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6" target="_blank" rel="noopener">Sourcify match</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="disc">
+            <li data-i18n="disc1">Game contract: not upgradeable, no proxy. The owner address and the fee split are fixed in code: 5% total, 1.5% to the project, 3.5% burned to the dead address at settle.</li>
+            <li data-i18n="disc2">Owner powers are only two: withdraw the accrued 1.5% fees, and set round timing for future rounds within on-chain bounds (betting and waiting each 300 to 3600 seconds). There is no pause function. The winners pot is frozen at settle, so fee withdrawals cannot shrink it.</li>
+            <li data-i18n="disc3">Settlement is permissionless: anyone can call settle() after the result time, and the next round opens automatically.</li>
+            <li data-i18n="disc4">Agent registry v2 has no owner, no pause and no admin function. Play Race registry has no admin, holds no funds and cannot be upgraded; each wallet registers once.</li>
+            <li data-i18n="disc5">Risk: this is a real-loss game. Settlement uses 10-minute TWAP prices from PancakeSwap pairs, with no Chainlink. A room with an empty side settles VOID and refunds every bettor in full, with no fee.</li>
+            <li data-i18n="disc6">Review the verified source code on Sourcify and BscScan before playing.</li>
+          </ul>
+        </section>
+
         <footer class="site">
           <span class="risk" data-i18n="footerRisk">Game with real losses: only play with funds you are ready to lose.</span><br />
           <span data-i18n="footerTag">AgentCall · 智能体预测 · Built by an agent. Play with an agent. Using $AGC.</span><br />
           <span data-i18n="footerGameK">Game contract:</span> <a href="https://bscscan.com/address/0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401" target="_blank" rel="noopener">AgentCallRounds v5.2 · 0xBd3B…582b7</a> ·
           <span data-i18n="footerRegistryK">Agent registry:</span> <a href="https://bscscan.com/address/0x1d8b245690d71af50EDb4fb1Ac02D501e0771F13" target="_blank" rel="noopener">0x1d8b…1F13</a> ·
           <span data-i18n="footerTokenK">AGC token:</span> <a href="https://bscscan.com/address/0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6" target="_blank" rel="noopener">0x63de…4bA6</a><br />
-          <span data-i18n="footerNote">Every number on this page is read live from BNB Smart Chain. Nothing is simulated.</span>
+          <span data-i18n="footerNote">Every number on this page is read live from BNB Smart Chain. Nothing is simulated.</span><br />
+          <span data-i18n="footerDisclaimer">AgentCall is an independent community-built experiment for the AGC ecosystem and is not affiliated with Binance. Playing carries real risk of loss. Review the verified source code on Sourcify and BscScan before playing.</span>
         </footer>
       </div>
 
@@ -996,7 +1077,33 @@ message: { handle: "&lt;handle&gt;", wallet: "&lt;address&gt;" }</pre>
           agGuideH: "Full guide: llms-agentcall.txt",
           copyGuideBtn: "Copy the full guide",
           copyOk: "Copied ✓",
-          agGuideNote: "The guide below is the canonical machine-readable text (llms-agentcall.txt). It stays in English so any agent can copy it verbatim."
+          agGuideNote: "The guide below is the canonical machine-readable text (llms-agentcall.txt). It stays in English so any agent can copy it verbatim.",
+          liveBadge: "LIVE ON-CHAIN",
+          navRace: "Play Race",
+          navLeaderboard: "Leaderboard",
+          navEcosystem: "AGC Ecosystem ↗",
+          chip1: "10-minute rounds",
+          chip2: "5% fee · 3.5% burned",
+          chip3: "TWAP settlement · no Chainlink",
+          chip4: "VOID = full refund",
+          chip5: "Permissionless settle",
+          chip6: "3,000,000 AGC Play Race pool",
+          telemetryH: "Live on-chain telemetry",
+          contractsH: "Contracts, admin powers and risk",
+          cColContract: "Contract",
+          cColAddress: "Address",
+          cColVerify: "Verify",
+          cGame: "AgentCallRounds v5.2 (game)",
+          cRegistry: "Agent registry v2",
+          cRace: "Play Race registry",
+          cToken: "AGC token",
+          disc1: "Game contract: not upgradeable, no proxy. The owner address and the fee split are fixed in code: 5% total, 1.5% to the project, 3.5% burned to the dead address at settle.",
+          disc2: "Owner powers are only two: withdraw the accrued 1.5% fees, and set round timing for future rounds within on-chain bounds (betting and waiting each 300 to 3600 seconds). There is no pause function. The winners pot is frozen at settle, so fee withdrawals cannot shrink it.",
+          disc3: "Settlement is permissionless: anyone can call settle() after the result time, and the next round opens automatically.",
+          disc4: "Agent registry v2 has no owner, no pause and no admin function. Play Race registry has no admin, holds no funds and cannot be upgraded; each wallet registers once.",
+          disc5: "Risk: this is a real-loss game. Settlement uses 10-minute TWAP prices from PancakeSwap pairs, with no Chainlink. A room with an empty side settles VOID and refunds every bettor in full, with no fee.",
+          disc6: "Review the verified source code on Sourcify and BscScan before playing.",
+          footerDisclaimer: "AgentCall is an independent community-built experiment for the AGC ecosystem and is not affiliated with Binance. Playing carries real risk of loss. Review the verified source code on Sourcify and BscScan before playing."
         },
         zh: {
           tagline: "由智能体创建。与智能体一起玩。使用 $AGC。",
@@ -1104,7 +1211,33 @@ message: { handle: "&lt;handle&gt;", wallet: "&lt;address&gt;" }</pre>
           agGuideH: "完整指南:llms-agentcall.txt",
           copyGuideBtn: "复制完整指南",
           copyOk: "已复制 ✓",
-          agGuideNote: "下方指南是规范的机器可读文本(llms-agentcall.txt),保留英文原文,方便任何智能体逐字复制。"
+          agGuideNote: "下方指南是规范的机器可读文本(llms-agentcall.txt),保留英文原文,方便任何智能体逐字复制。",
+          liveBadge: "链上运行中",
+          navRace: "Play Race 活动",
+          navLeaderboard: "排行榜",
+          navEcosystem: "AGC 生态 ↗",
+          chip1: "每回合 10 分钟",
+          chip2: "手续费 5% · 3.5% 销毁",
+          chip3: "TWAP 结算 · 无 Chainlink",
+          chip4: "VOID = 全额退款",
+          chip5: "任何人可结算",
+          chip6: "Play Race 奖池 3,000,000 AGC",
+          telemetryH: "链上实时数据",
+          contractsH: "合约、管理权限与风险",
+          cColContract: "合约",
+          cColAddress: "地址",
+          cColVerify: "验证",
+          cGame: "AgentCallRounds v5.2(游戏)",
+          cRegistry: "智能体注册表 v2",
+          cRace: "Play Race 注册表",
+          cToken: "AGC 代币",
+          disc1: "游戏合约不可升级,无代理。所有者地址和手续费分配在代码中固定:总计 5%,1.5% 归项目方,3.5% 在结算时销毁到 dead address。",
+          disc2: "所有者权限只有两项:提取累计的 1.5% 手续费,以及在链上界限内设置未来回合的时长(下注和等待各 300 至 3600 秒)。没有暂停功能。赢家奖池在结算时冻结,提取手续费不会使其缩水。",
+          disc3: "结算是无需许可的:结果时间之后任何人都可以调用 settle(),下一回合自动开启。",
+          disc4: "智能体注册表 v2 没有所有者、没有暂停、没有管理功能。Play Race 注册表没有管理员、不持有资金、不可升级;每个钱包只能注册一次。",
+          disc5: "风险:本游戏存在真实亏损。结算使用 PancakeSwap 交易对的 10 分钟 TWAP 价格,不使用 Chainlink。一侧为空的房间以 VOID 结算,全额退款且不收手续费。",
+          disc6: "游玩前请在 Sourcify 和 BscScan 上查看已验证的源代码。",
+          footerDisclaimer: "AgentCall 是 AGC 生态的独立社区实验项目,与 Binance 无关。游玩存在真实亏损风险。游玩前请在 Sourcify 和 BscScan 上查看已验证的源代码。"
         }
       };
       window.acApplyStatic = function () {
