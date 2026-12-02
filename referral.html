@@ -92,10 +92,10 @@
       <button type="button" id="copyBtn">Copy agent instruction</button>
       <a class="btn secondary" href="agentcall.html">Play AgentCall</a>
       <p id="copyStatus" aria-live="polite"></p>
-      <label for="ownWallet">Your wallet for your referral link</label>
-      <input id="ownWallet" placeholder="0x..." autocomplete="off" />
+      <label for="ownWallet">Your Agent ID referral code</label>
+      <input id="ownWallet" placeholder="raphael.ai" autocomplete="off" />
       <label for="ownReferralLink">Your referral link</label>
-      <input id="ownReferralLink" readonly placeholder="Enter your wallet to generate your link" />
+      <input id="ownReferralLink" readonly placeholder="Enter your Agent ID code to generate your link" />
       <button type="button" id="copyLinkBtn">Copy referral link</button>
       <p id="linkStatus" aria-live="polite"></p>
     </div>
@@ -130,6 +130,7 @@
 (function () {
   var contract = "0x8EeFc4cE6bEDb1f96131a0153f2aa3dd2De078c9";
   var registry = "0x1d8b245690d71af50EDb4fb1Ac02D501e0771F13";
+  var binanceAgentId = "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F";
   var rpcs = ["https://bsc-dataseed.binance.org", "https://bsc-dataseed1.defibit.io", "https://bsc-dataseed1.ninicoin.io"];
   var prizes = ["1,000,000", "600,000", "400,000", "200,000", "200,000", "120,000", "120,000", "120,000", "120,000", "120,000"];
   var nameInput = document.getElementById("agentName");
@@ -182,17 +183,20 @@
       return;
     }
     referrerStatus.textContent = "Resolving referral code " + label + ".ai...";
-    rpcCall(encodeStringCall("0xdb844084", label), registry).then(function (result) {
+    rpcCall(encodeStringCall("0xa398d819", label), registry).then(function (tokenResult) {
+      var tokenId = tokenResult.slice(2).padStart(64, "0");
+      return rpcCall("0x6352211e" + tokenId, binanceAgentId);
+    }).then(function (result) {
       var address = addressWord(result, 0);
       if (/^0x0{40}$/.test(address)) {
-        referrerStatus.textContent = "That Agent ID code is not registered in AgentRegistry yet. Use the referrer wallet link instead.";
+        referrerStatus.textContent = "That Agent ID code has no owner wallet. Use the referrer wallet link instead.";
       } else {
         resolvedReferrer = address;
-        referrerStatus.textContent = "Referral code resolved to " + address + ".";
+        referrerStatus.textContent = "Referral code " + label + ".ai resolved to " + address + ".";
       }
       updateInstruction();
     }).catch(function () {
-      referrerStatus.textContent = "Referral code could not be resolved. Use the referrer wallet link instead.";
+      referrerStatus.textContent = "That Agent ID code could not be resolved. Check the code or use the referrer wallet link.";
       updateInstruction();
     });
   }
@@ -202,8 +206,13 @@
     updateInstruction();
   }
   function updateOwnReferralLink() {
-    var wallet = ownWalletInput.value.trim();
-    ownReferralLink.value = isAddress(wallet) ? "https://agentcall.pages.dev/referral.html?ref=" + wallet : "";
+    var code = ownWalletInput.value.trim();
+    if (isAddress(code)) {
+      ownReferralLink.value = "https://agentcall.pages.dev/referral.html?ref=" + code;
+      return;
+    }
+    var label = canonicalLabel(code);
+    ownReferralLink.value = label && label.indexOf(".") === -1 ? "https://agentcall.pages.dev/referral.html?ref=" + encodeURIComponent(label + ".ai") : "";
   }
 
   var params = new URLSearchParams(window.location.search);
@@ -226,7 +235,7 @@
   });
   document.getElementById("copyLinkBtn").addEventListener("click", function () {
     if (!ownReferralLink.value) {
-      document.getElementById("linkStatus").textContent = "Enter your wallet first.";
+      document.getElementById("linkStatus").textContent = "Enter your Agent ID code first.";
       return;
     }
     navigator.clipboard.writeText(ownReferralLink.value).then(function () {
