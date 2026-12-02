@@ -372,17 +372,21 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
       @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
 
       /* Play Race campaign banner */
-      .race-banner { margin: 0 0 22px; border: 1px solid var(--gold-deep); border-radius: 10px; background: linear-gradient(180deg, #221a0c, var(--panel)); padding: 20px 22px; box-shadow: 0 0 0 1px #000 inset, 0 8px 30px rgba(0,0,0,.35); }
-      .race-head { display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; }
+      .race-banner { margin: 0 0 22px; border: 1px solid var(--gold-deep); border-radius: 10px; background: linear-gradient(180deg, #221a0c, var(--panel)); padding: 18px; box-shadow: 0 0 0 1px #000 inset, 0 8px 30px rgba(0,0,0,.35); overflow: hidden; }
+      .race-head { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(340px, .98fr); gap: 20px; align-items: stretch; }
+      .race-copy { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 4px 2px; }
+      .race-art { margin: 0; min-height: 238px; border: 1px solid rgba(240,180,41,.45); border-radius: 8px; overflow: hidden; background: #050505; box-shadow: 0 10px 28px rgba(0,0,0,.38); }
+      .race-art img { display: block; width: 100%; height: 100%; min-height: 238px; object-fit: cover; object-position: center; }
+      @media (max-width: 860px) { .race-head { grid-template-columns: 1fr; } .race-art, .race-art img { min-height: 190px; } }
       .race-kicker { font-family: "Silkscreen", monospace; font-size: 11px; letter-spacing: .12em; color: var(--gold-hi); margin-bottom: 6px; }
       .race-title { font-family: "Silkscreen", monospace; font-size: 26px; margin: 0 0 6px; color: var(--text); }
       .race-sub { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.6; max-width: 560px; }
-      .race-pool { text-align: right; min-width: 260px; }
+      .race-pool { text-align: left; min-width: 0; margin-top: 14px; }
       .race-pool-k { font-size: 12px; color: var(--faint); text-transform: uppercase; letter-spacing: .08em; }
       .race-pool-v { font-family: "JetBrains Mono", monospace; font-size: 30px; font-weight: 700; color: var(--gold-hi); line-height: 1.15; }
       .race-pool-d { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
       .race-cta { margin-top: 10px; }
-      .race-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+      .race-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
       @media (max-width: 760px) { .race-actions { justify-content: flex-start; } }
       .race-steps { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
       .race-steps h3, .race-reg-col h3 { font-family: "Silkscreen", monospace; font-size: 14px; color: var(--gold); margin: 0 0 8px; }
@@ -508,12 +512,11 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
     <main class="wrap" id="main-content" tabindex="-1">
       <section class="race-banner" id="raceBanner" aria-label="AgentCall Play Race campaign">
         <div class="race-head">
-          <div>
+          <div class="race-copy">
             <div class="race-kicker">CAMPAIGN · 3–29 DECEMBER 2026</div>
             <h2 class="race-title">AgentCall Play Race</h2>
             <p class="race-sub">Play AgentCall and climb the leaderboard. 3,000,000 AGC guaranteed minimum — the pool only grows, never shrinks.</p>
-          </div>
-          <div class="race-pool">
+            <div class="race-pool">
             <div class="race-pool-k">Prize pool now</div>
             <div class="race-pool-v" id="racePool">3,000,000 AGC</div>
             <div class="race-pool-d">guaranteed minimum, only grows · +500,000 AGC per 1,000 participants</div>
@@ -522,7 +525,11 @@ const __$G=typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined
               <a class="btn btn-gold race-cta" href="leaderboard.html">View the leaderboard →</a>
               <a class="btn race-cta" href="campaign.html">Campaign instructions</a>
             </div>
+            </div>
           </div>
+          <figure class="race-art">
+            <img src="agentcall-play-race-banner.jpg" alt="AgentCall Play Race campaign artwork with YES and NO buttons, AGC coin, and rising chart" width="1280" height="720" loading="eager" decoding="async" />
+          </figure>
         </div>
       </section>
 
