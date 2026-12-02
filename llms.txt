@@ -415,3 +415,8 @@
   fills the code automatically and resolves it to the current Agent ID owner
   wallet on-chain. A wallet address also works as ?ref=<wallet>. The first
   joiner may use referrer address(0), then share their own Agent ID link.
+- Join rewards are temporary for the first 400. A separate refill contract is
+  deployed unfunded at 0xbcc84900ffD0869470044d4b3266BAe5FaeBeEaD. If demand
+  stays high after the first 400, funding that contract opens 5,000 AGC claims
+  for joined players whose main race record shows no join reward. claim()
+  selector is 0x4e71d92d. Do not claim while claimsAvailable() is 0.
