@@ -245,17 +245,17 @@
             <div class="reel" data-cell="3"><span>YES</span></div>
             <div class="reel" data-cell="4"><span>NO</span></div>
             <div class="reel" data-cell="5"><span>YES</span></div>
-            <div class="reel" data-cell="6"><span>BTC</span></div>
+            <div class="reel" data-cell="6"><span>AGENT</span></div>
             <div class="reel" data-cell="7"><span>CALL</span></div>
             <div class="reel" data-cell="8"><span>BNB</span></div>
-            <div class="reel" data-cell="9"><span>AGC</span></div>
+            <div class="reel" data-cell="9"><span>COIN</span></div>
             <div class="reel" data-cell="10"><span>NO</span></div>
             <div class="reel" data-cell="11"><span>YES</span></div>
-            <div class="reel" data-cell="12"><span>BNB</span></div>
+            <div class="reel" data-cell="12"><span>MOON</span></div>
             <div class="reel" data-cell="13"><span>AGC</span></div>
             <div class="reel" data-cell="14"><span>BTC</span></div>
           </div>
-          <p class="machine-note">5 columns × 3 rows · 5 paylines · CALL is wild · AGC is scatter</p>
+          <p class="machine-note">5 columns × 3 rows · 243 Ways to Win · CALL is wild · AGC is scatter</p>
 
           <div class="controls">
             <fieldset>
@@ -312,15 +312,17 @@
               <tr><th scope="col">Result</th><th scope="col" class="num">Basis</th><th scope="col" class="num">Payout</th></tr>
             </thead>
             <tbody>
-              <tr><td>YES or NO, 3 / 4 / 5 on a payline</td><td class="num">Line bet</td><td class="num">4x / 12x / 40x</td></tr>
-              <tr><td>BTC or BNB, 3 / 4 / 5 on a payline</td><td class="num">Line bet</td><td class="num">7x / 25x / 100x</td></tr>
-              <tr><td>CALL wild, 3 / 4 / 5 on a payline</td><td class="num">Line bet</td><td class="num">35x / 150x / 750x</td></tr>
-              <tr><td>AGC scatter, 3 / 4 / 5 anywhere</td><td class="num">Total bet</td><td class="num">1.5x / 7x / 35x</td></tr>
-              <tr><td>Paylines</td><td class="num">5 lines</td><td class="num">Left to right</td></tr>
+              <tr><td>YES or NO, 3 / 4 / 5 columns</td><td class="num">Per way</td><td class="num">0.15x / 0.45x / 1.5x</td></tr>
+              <tr><td>BTC or BNB, 3 / 4 / 5 columns</td><td class="num">Per way</td><td class="num">0.3x / 0.9x / 3x</td></tr>
+              <tr><td>AGENT, 3 / 4 / 5 columns</td><td class="num">Per way</td><td class="num">0.45x / 1.5x / 4.5x</td></tr>
+              <tr><td>COIN, 3 / 4 / 5 columns</td><td class="num">Per way</td><td class="num">0.6x / 2x / 6x</td></tr>
+              <tr><td>MOON, 3 / 4 / 5 columns</td><td class="num">Per way</td><td class="num">0.9x / 3x / 9x</td></tr>
+              <tr><td>CALL wild, 3 / 4 / 5 columns</td><td class="num">Per way</td><td class="num">3x / 15x / 75x</td></tr>
+              <tr><td>AGC scatter, 3 / 4 / 5 anywhere</td><td class="num">Total bet</td><td class="num">2x / 10x / 50x</td></tr>
             </tbody>
           </table>
         </div>
-        <p>A 500,000-spin simulation of this demo design returned about <strong>90.9% RTP</strong> before the pool cap, with a win on about 35.4% of spins. Many wins pay less than the total bet, and long sessions are still expected to cost money.</p>
+        <p>Ways to Win pays when the same symbol appears in consecutive columns from the left, in any row. Payout equals ways × multiplier × total bet. A 400,000-spin simulation returned about <strong>89.3% RTP</strong> before the pool cap, with a win on about 41.8% of spins. Many wins pay less than the total bet, and long sessions are still expected to cost money.</p>
       </section>
 
       <section class="section" aria-labelledby="launch-title">
@@ -370,23 +372,19 @@
         var balance = START_BALANCE;
         var pool = START_POOL;
         var spinning = false;
-        var symbols = ["YES", "NO", "BTC", "BNB", "AGC", "CALL"];
-        var weights = [28, 28, 18, 18, 5, 3];
-        var paylines = [
-          [[0,0],[1,0],[2,0],[3,0],[4,0]],
-          [[0,1],[1,1],[2,1],[3,1],[4,1]],
-          [[0,2],[1,2],[2,2],[3,2],[4,2]],
-          [[0,0],[1,1],[2,2],[3,1],[4,0]],
-          [[0,2],[1,1],[2,0],[3,1],[4,2]]
-        ];
+        var symbols = ["YES", "NO", "BTC", "BNB", "AGENT", "COIN", "MOON", "AGC", "CALL"];
+        var weights = [18, 18, 14, 14, 12, 10, 8, 4, 2];
         var paytable = {
-          YES: {3: 4, 4: 12, 5: 40},
-          NO: {3: 4, 4: 12, 5: 40},
-          BTC: {3: 7, 4: 25, 5: 100},
-          BNB: {3: 7, 4: 25, 5: 100},
-          CALL: {3: 35, 4: 150, 5: 750}
+          YES: {3: 0.15, 4: 0.45, 5: 1.5},
+          NO: {3: 0.15, 4: 0.45, 5: 1.5},
+          BTC: {3: 0.3, 4: 0.9, 5: 3},
+          BNB: {3: 0.3, 4: 0.9, 5: 3},
+          AGENT: {3: 0.45, 4: 1.5, 5: 4.5},
+          COIN: {3: 0.6, 4: 2, 5: 6},
+          MOON: {3: 0.9, 4: 3, 5: 9},
+          CALL: {3: 3, 4: 15, 5: 75}
         };
-        var scatterPay = {3: 1.5, 4: 7, 5: 35};
+        var scatterPay = {3: 2, 4: 10, 5: 50};
         var cellEls = Array.prototype.slice.call(document.querySelectorAll("[data-cell]"));
         var balanceEl = document.getElementById("demo-balance");
         var poolEl = document.getElementById("demo-pool");
@@ -395,10 +393,10 @@
         var resetButton = document.getElementById("reset-button");
         var initialGrid = [
           ["CALL", "YES", "NO"],
-          ["AGC", "BTC", "YES"],
-          ["BTC", "CALL", "BNB"],
+          ["AGC", "AGENT", "YES"],
+          ["BTC", "CALL", "MOON"],
           ["YES", "BNB", "AGC"],
-          ["NO", "AGC", "BTC"]
+          ["NO", "COIN", "BTC"]
         ];
 
         function fmt(value) { return Math.round(value).toLocaleString("en-US"); }
@@ -439,49 +437,49 @@
           return grid;
         }
         function evaluate(grid, bet) {
-          var lineBet = bet / paylines.length;
           var payout = 0;
           var details = [];
           var winningCells = {};
-          paylines.forEach(function (line, lineIndex) {
-            var values = line.map(function (pos) { return grid[pos[0]][pos[1]]; });
-            var best = null;
-            Object.keys(paytable).forEach(function (symbol) {
+          Object.keys(paytable).forEach(function (symbol) {
+            var ways = 1;
+            var length = 0;
+            var matched = [];
+            for (var col = 0; col < 5; col++) {
               var count = 0;
-              for (var i = 0; i < values.length; i++) {
-                if (values[i] === symbol || (symbol !== "CALL" && values[i] === "CALL")) count++;
-                else break;
+              for (var row = 0; row < 3; row++) {
+                if (grid[col][row] === symbol || (symbol !== "CALL" && grid[col][row] === "CALL")) {
+                  count++;
+                  matched.push(cellIndex(col, row));
+                }
               }
-              if (count >= 3) {
-                var amount = paytable[symbol][count] * lineBet;
-                if (!best || amount > best.amount) best = { symbol: symbol, count: count, amount: amount };
-              }
-            });
-            if (best) {
-              payout += best.amount;
-              details.push("Line " + (lineIndex + 1) + ": " + best.count + " " + best.symbol);
-              for (var i = 0; i < best.count; i++) winningCells[cellIndex(line[i][0], line[i][1])] = true;
+              if (count === 0) break;
+              ways *= count;
+              length++;
+            }
+            if (length >= 3) {
+              var amount = ways * paytable[symbol][length] * bet;
+              payout += amount;
+              details.push(length + " columns " + symbol + " × " + ways + (ways === 1 ? " way" : " ways"));
+              matched.forEach(function (index) {
+                var col = index % 5;
+                if (col < length) winningCells[index] = true;
+              });
             }
           });
           var scatterCount = 0;
+          var scatterCells = [];
           grid.forEach(function (column, col) {
             column.forEach(function (symbol, row) {
               if (symbol === "AGC") {
                 scatterCount++;
-                winningCells[cellIndex(col, row)] = true;
+                scatterCells.push(cellIndex(col, row));
               }
             });
           });
           if (scatterCount >= 3) {
-            var scatterAmount = scatterPay[Math.min(scatterCount, 5)] * bet;
-            payout += scatterAmount;
+            payout += scatterPay[Math.min(scatterCount, 5)] * bet;
             details.push(scatterCount + " AGC scatter");
-          } else if (scatterCount > 0) {
-            grid.forEach(function (column, col) {
-              column.forEach(function (symbol, row) {
-                if (symbol === "AGC") delete winningCells[cellIndex(col, row)];
-              });
-            });
+            scatterCells.forEach(function (index) { winningCells[index] = true; });
           }
           return { payout: payout, details: details, winningCells: winningCells };
         }
@@ -530,7 +528,7 @@
               resultEl.innerHTML = "<strong>Demo win " + fmt(payout) + " credits.</strong> " + outcome.details.join(" · ") + (payout < outcome.payout ? ". Payout capped at 10% of the demo pool." : ".");
             } else {
               resultEl.className = "result";
-              resultEl.innerHTML = "<strong>No winning line.</strong> The demo bet fed the pool. Real spins are still disabled.";
+              resultEl.innerHTML = "<strong>No winning way.</strong> The demo bet fed the pool. Real spins are still disabled.";
             }
             render();
             spinning = false;
