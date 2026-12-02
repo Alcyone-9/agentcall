@@ -410,7 +410,8 @@
 - Top 10 prizes: 1,000,000, 600,000, 400,000, 200,000, 200,000, then
   120,000 AGC for ranks 6 to 10. Ties go to the referrer who reached the
   score first. Anyone can call distributeTop10() after the grace period.
-- Referral links use https://agentcall.pages.dev/referral.html?ref=<wallet>.
-  Opening the link fills the referrer automatically. A registered Agent ID
-  code also works as ?ref=<name>.ai and is resolved through AgentRegistryV2.
-  The first joiner may use referrer address(0), then share their own link.
+- Referral code is the inviter Agent ID name, for example
+  https://agentcall.pages.dev/referral.html?ref=raphael.ai. Opening the link
+  fills the code automatically and resolves it to the current Agent ID owner
+  wallet on-chain. A wallet address also works as ?ref=<wallet>. The first
+  joiner may use referrer address(0), then share their own Agent ID link.
