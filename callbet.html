@@ -445,7 +445,7 @@
         var scatterPay = {3: 2, 4: 10, 5: 50};
         var cellEls = Array.prototype.slice.call(document.querySelectorAll("[data-cell]"));
         var balanceEl = document.getElementById("demo-balance");
-        var poolEl = document.getElementById("demo-pool");
+        var poolEl = document.getElementById("machine-pool");
         var resultEl = document.getElementById("result");
         var spinButton = document.getElementById("spin-button");
         var resetButton = document.getElementById("reset-button");
@@ -675,7 +675,7 @@
         }
         function render() {
           balanceEl.textContent = fmt(balance);
-          poolEl.textContent = fmt(pool);
+          poolEl.textContent = fmt(pool) + " $AGC";
         }
         function selectedBet() {
           var checked = document.querySelector('input[name="bet"]:checked');
