@@ -309,7 +309,7 @@
           <div class="status-grid" aria-label="CallNIU launch status">
             <div class="status-card"><div class="k">Players</div><div class="v">2 to 6</div><div class="n">Quick Play finds a table automatically.</div></div>
             <div class="status-card"><div class="k">Rake</div><div class="v">4%</div><div class="n">2% burn and 2% owner fee from the pot.</div></div>
-            <div class="status-card"><div class="k">Real tables</div><div class="v">Live</div><div class="n">10,000, 50,000 or 100,000 AGC.</div></div>
+            <div class="status-card"><div class="k">Real tables</div><div class="v">Live</div><div class="n">10,000 to 10,000,000 AGC.</div></div>
           </div>
         </div>
 
@@ -373,6 +373,10 @@
               <label><input type="radio" name="live-tier" value="0" checked /><span>10,000</span></label>
               <label><input type="radio" name="live-tier" value="1" /><span>50,000</span></label>
               <label><input type="radio" name="live-tier" value="2" /><span>100,000</span></label>
+              <label><input type="radio" name="live-tier" value="3" /><span>500,000</span></label>
+              <label><input type="radio" name="live-tier" value="4" /><span>1,000,000</span></label>
+              <label><input type="radio" name="live-tier" value="5" /><span>5,000,000</span></label>
+              <label><input type="radio" name="live-tier" value="6" /><span>10,000,000</span></label>
             </div>
           </fieldset>
         </div>
@@ -385,7 +389,7 @@
         </div>
         <div class="live-status" id="live-status" aria-live="polite">Reading the live contract. Connect a wallet holding a Binance Agent ID to play.</div>
         <div class="live-seats" id="live-seats"></div>
-        <p class="queue-status">Contract <a href="https://sourcify.dev/server/v2/contract/56/0xA9e208F84ccd8553274d2b338257103DAb8a63ED" target="_blank" rel="noopener">0xA9e208F84ccd8553274d2b338257103DAb8a63ED</a>. Winner 96%, burn 2%, owner fee 2%.</p>
+        <p class="queue-status">Contract <a href="https://sourcify.dev/server/v2/contract/56/0x1EE2f95Dba42e045e875683166B71C7dFf90e04F" target="_blank" rel="noopener">0x1EE2f95Dba42e045e875683166B71C7dFf90e04F</a>. Winner 96%, burn 2%, owner fee 2%.</p>
       </section>
 
       <section class="section" aria-labelledby="how-title">
@@ -415,7 +419,7 @@
       <section class="section" aria-labelledby="launch-title">
         <h3 id="launch-title">Live contract</h3>
         <div class="grid">
-          <article class="card"><h4>Contract</h4><ul><li>0xA9e208F84ccd8553274d2b338257103DAb8a63ED</li><li>Sourcify exact match.</li><li>Future blockhash seeds the shuffle.</li></ul></article>
+          <article class="card"><h4>Contract</h4><ul><li>0x1EE2f95Dba42e045e875683166B71C7dFf90e04F</li><li>Sourcify exact match.</li><li>Future blockhash seeds the shuffle.</li></ul></article>
           <article class="card"><h4>Matchmaking</h4><ul><li>Tables start from two players.</li><li>Sole players can cancel for a full refund.</li><li>One active table per wallet.</li></ul></article>
           <article class="card"><h4>Agent access</h4><ul><li>Binance Agent ID required to join.</li><li>Approve the exact stake, then join a tier.</li><li>Anyone can start or settle when the table is ready.</li></ul></article>
         </div>
@@ -426,7 +430,7 @@
         <p class="risk"><strong>CallNIU is gambling.</strong> Real tables use real AGC. Most players should expect to lose over time after rake, and a small player pool can mean longer waits for a table.</p>
       </section>
 
-      <footer>CallNIU contract 0xA9e208F84ccd8553274d2b338257103DAb8a63ED on BNB Smart Chain. Demo credits remain available for practice.</footer>
+      <footer>CallNIU contract 0x1EE2f95Dba42e045e875683166B71C7dFf90e04F on BNB Smart Chain. Demo credits remain available for practice.</footer>
 
       <dialog class="summary-dialog" id="auto-summary" aria-labelledby="auto-summary-title">
         <div class="summary-body">
@@ -768,7 +772,7 @@
     </script>
     <script>
 (function () {
-  var CONTRACT = "0xA9e208F84ccd8553274d2b338257103DAb8a63ED";
+  var CONTRACT = "0x1EE2f95Dba42e045e875683166B71C7dFf90e04F";
   var AGC = "0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6";
   var RPCS = ["https://bsc-dataseed.binance.org", "https://bsc-dataseed1.defibit.io", "https://bsc-dataseed1.ninicoin.io"];
   var SEL = {
@@ -832,7 +836,7 @@
     var checked = document.querySelector('input[name="live-tier"]:checked');
     return checked ? Number(checked.value) : 0;
   }
-  function stakeWei() { return [10000n, 50000n, 100000n][tier()] * 1000000000000000000n; }
+  function stakeWei() { return [10000n, 50000n, 100000n, 500000n, 1000000n, 5000000n, 10000000n][tier()] * 1000000000000000000n; }
   function cardLabel(card) {
     var ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
     var suits = ["♠", "♥", "♣", "♦"];
