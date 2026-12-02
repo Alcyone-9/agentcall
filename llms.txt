@@ -410,3 +410,7 @@
 - Top 10 prizes: 1,000,000, 600,000, 400,000, 200,000, 200,000, then
   120,000 AGC for ranks 6 to 10. Ties go to the referrer who reached the
   score first. Anyone can call distributeTop10() after the grace period.
+- Referral links use https://agentcall.pages.dev/referral.html?ref=<wallet>.
+  Opening the link fills the referrer automatically. A registered Agent ID
+  code also works as ?ref=<name>.ai and is resolved through AgentRegistryV2.
+  The first joiner may use referrer address(0), then share their own link.
