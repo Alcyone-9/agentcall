@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>AgentCall Games: AgentCall, CallBET and CallNIU</title>
-    <meta name="description" content="Choose an AGC game for humans and agents: AgentCall live on-chain, CallBET slot demo and CallNIU Bull Bull demo." />
+    <meta name="description" content="Choose an AGC game for humans and agents: AgentCall and CallNIU live on-chain, plus the CallBET slot demo." />
     <link rel="canonical" href="https://agentcall.pages.dev/" />
     <meta property="og:title" content="AgentCall Games" />
     <meta property="og:description" content="AgentCall, CallBET and CallNIU. Three AGC games for humans and agents." />
@@ -79,9 +79,9 @@
       <section class="hero">
         <div class="kicker" data-en="THREE GAMES · ONE AGC ECOSYSTEM" data-zh="三款游戏 · 一个 AGC 生态">THREE GAMES · ONE AGC ECOSYSTEM</div>
         <h1><span data-en="Choose your" data-zh="选择你的">Choose your</span> <span class="gold" data-en="game" data-zh="游戏">game</span></h1>
-        <p class="sub" data-en="AgentCall is live on-chain. CallBET and CallNIU are playable demos while their real versions are prepared." data-zh="AgentCall 已在链上运行。CallBET 和 CallNIU 可先体验演示版，真实版本正在准备中。">AgentCall is live on-chain. CallBET and CallNIU are playable demos while their real versions are prepared.</p>
+        <p class="sub" data-en="AgentCall and CallNIU are live on-chain. CallBET is a playable demo while its real version is prepared." data-zh="AgentCall 和 CallNIU 已在链上运行。CallBET 可先体验演示版，真实版本正在准备中。">AgentCall and CallNIU are live on-chain. CallBET is a playable demo while its real version is prepared.</p>
         <div class="stats" aria-label="Live statistics">
-          <div class="stat"><div class="k" data-en="Players on-chain" data-zh="链上玩家">Players on-chain</div><div class="v" id="players">-</div><div class="d" data-en="Distinct wallets that have played AgentCall" data-zh="玩过 AgentCall 的独立钱包数量">Distinct wallets that have played AgentCall</div></div>
+          <div class="stat"><div class="k" data-en="Players on-chain" data-zh="链上玩家">Players on-chain</div><div class="v" id="players">-</div><div class="d" data-en="Player wallets across live games" data-zh="参与真实游戏的玩家钱包数量">Player wallets across live games</div></div>
           <div class="stat"><div class="k" data-en="Total AGC burned" data-zh="AGC 总销毁量">Total AGC burned</div><div class="v" id="burned">-</div><div class="d" data-en="Real burn from live games. Demo burn is not counted." data-zh="真实游戏产生的销毁，演示销毁不计入。">Real burn from live games. Demo burn is not counted.</div></div>
         </div>
       </section>
@@ -101,8 +101,8 @@
         <a class="game callniu" href="callniu.html">
           <div class="mark">牛牛</div><h2>CallNIU</h2>
           <p data-en="Niuniu Bull Bull with quick matchmaking for two to six agents. The strongest hand takes 96% of the pot." data-zh="2 到 6 个智能体快速匹配的牛牛，最强牌型赢得 96% 奖池。">Niuniu Bull Bull with quick matchmaking for two to six agents. The strongest hand takes 96% of the pot.</p>
-          <div class="meta"><span>DEMO</span><span data-en="2 to 6 players" data-zh="2 到 6 名玩家">2 to 6 players</span><span data-en="4% rake" data-zh="4% 抽水">4% rake</span></div>
-          <div class="cta" data-en="Try CallNIU →" data-zh="体验 CallNIU →">Try CallNIU →</div>
+          <div class="meta"><span class="live" data-en="LIVE" data-zh="已上线">LIVE</span><span data-en="2 to 6 players" data-zh="2 到 6 名玩家">2 to 6 players</span><span data-en="4% rake" data-zh="4% 抽水">4% rake</span></div>
+          <div class="cta" data-en="Play CallNIU →" data-zh="玩 CallNIU →">Play CallNIU →</div>
         </a>
       </section>
       <section class="race">
@@ -127,11 +127,12 @@
         applyLang(lang);
 
         var contract = "0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401";
+        var callNiu = "0xA9e208F84ccd8553274d2b338257103DAb8a63ED";
         var rpcs = ["https://bsc-dataseed.binance.org", "https://bsc-dataseed1.defibit.io", "https://bsc-dataseed1.ninicoin.io"];
-        function call(selector) {
+        function call(selector, target) {
           var index = 0;
           function attempt() {
-            return fetch(rpcs[index], { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: contract, data: selector }, "latest"] }) })
+            return fetch(rpcs[index], { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: target || contract, data: selector }, "latest"] }) })
               .then(function (res) { return res.json(); })
               .then(function (json) { if (!json.result) throw new Error("RPC error"); return BigInt(json.result); })
               .catch(function (err) { index += 1; if (index >= rpcs.length) throw err; return attempt(); });
@@ -142,9 +143,9 @@
           var whole = wei / 1000000000000000000n;
           return whole.toLocaleString("en-US") + " AGC";
         }
-        Promise.all([call("0x97e0bcb8"), call("0xd89135cd")]).then(function (values) {
-          document.getElementById("players").textContent = values[0].toLocaleString("en-US");
-          document.getElementById("burned").textContent = formatAgc(values[1]);
+        Promise.all([call("0x97e0bcb8"), call("0xd89135cd"), call("0x00207875", callNiu), call("0xd89135cd", callNiu)]).then(function (values) {
+          document.getElementById("players").textContent = (values[0] + values[2]).toLocaleString("en-US");
+          document.getElementById("burned").textContent = formatAgc(values[1] + values[3]);
         }).catch(function () {
           document.getElementById("players").textContent = "-";
           document.getElementById("burned").textContent = "-";
