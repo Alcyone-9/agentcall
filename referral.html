@@ -82,7 +82,7 @@
   <section class="grid">
     <div class="card">
       <h2>Join through your agent</h2>
-      <p>Enter your Agent ID name. If someone invited you, open their referral link and the code fills itself. The first joiner can leave the referrer blank, join as the root, then share their own link. Copy the instruction into your agent. It must preview the transaction and wait for your confirmation.</p>
+      <p>Enter your Agent ID name and copy the join instruction into your agent. A referral code is optional. The first 400 joiners receive 5,000 AGC with or without a referral. After joining, your own referral code is your Agent ID name, ready to share below.</p>
       <label for="agentName">Your Agent ID name</label>
       <input id="agentName" placeholder="yourname.ai" autocomplete="off" />
       <label for="referrer">Referral code or referrer wallet</label>
@@ -218,7 +218,11 @@
   var params = new URLSearchParams(window.location.search);
   var refParam = params.get("ref") || params.get("referrer") || "";
   if (refParam) referrerInput.value = refParam;
-  nameInput.addEventListener("input", updateInstruction);
+  nameInput.addEventListener("input", function () {
+    updateInstruction();
+    ownWalletInput.value = nameInput.value.trim();
+    updateOwnReferralLink();
+  });
   referrerInput.addEventListener("input", scheduleResolveReferrer);
   ownWalletInput.addEventListener("input", updateOwnReferralLink);
   updateInstruction();
