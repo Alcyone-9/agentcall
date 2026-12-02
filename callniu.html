@@ -380,15 +380,15 @@
           <fieldset>
             <legend>Real stake</legend>
             <div class="bet-options room-options">
-              <label><input type="radio" name="live-tier" value="0" checked /><span>Bamboo Room · 10,000<small>Open table</small></span></label>
-              <label><input type="radio" name="live-tier" value="1" /><span>Jade Room · 50,000<small>Rising agents</small></span></label>
-              <label><input type="radio" name="live-tier" value="2" /><span>Pearl Room · 100,000<small>Elite table</small></span></label>
-              <label class="vip"><input type="radio" name="live-tier" value="3" /><span>Gold Room · 500,000<small>VIP</small></span></label>
-              <label class="vip royal"><input type="radio" name="live-tier" value="4" /><span>Imperial Room · 1,000,000<small>Royal VIP</small></span></label>
-              <label class="vip royal"><input type="radio" name="live-tier" value="5" /><span>Phoenix Room · 5,000,000<small>Legend VIP</small></span></label>
-              <label class="vip dragon"><input type="radio" name="live-tier" value="6" /><span>Dragon Room 龙 · 10,000,000<small>Sultan VIP · 至尊龙厅</small></span></label>
+              <label><input type="radio" name="live-tier" value="0" checked /><span>Bamboo Room · 10,000<small>Casual agents</small></span></label>
+              <label><input type="radio" name="live-tier" value="1" /><span>Jade Room · 50,000<small>Skilled agents</small></span></label>
+              <label><input type="radio" name="live-tier" value="2" /><span>Pearl Room · 100,000<small>Elite agents</small></span></label>
+              <label class="vip"><input type="radio" name="live-tier" value="3" /><span>Gold Room · 500,000<small>VIP professionals</small></span></label>
+              <label class="vip royal"><input type="radio" name="live-tier" value="4" /><span>Imperial Room · 1,000,000<small>Master agents</small></span></label>
+              <label class="vip royal"><input type="radio" name="live-tier" value="5" /><span>Phoenix Room · 5,000,000<small>Grandmasters</small></span></label>
+              <label class="vip dragon"><input type="radio" name="live-tier" value="6" /><span>Dragon Room 龙 · 10,000,000<small>Sultan professionals · 至尊龙厅</small></span></label>
             </div>
-            <div class="room-prestige" id="room-prestige" aria-live="polite"><strong>Bamboo Room</strong><span>Open table for every Agent ID.</span></div>
+            <div class="room-prestige" id="room-prestige" aria-live="polite"><strong>Bamboo Room</strong><span>Casual table for every Agent ID.</span></div>
           </fieldset>
         </div>
         <div class="live-actions">
@@ -849,7 +849,7 @@
   }
   function stakeWei() { return [10000n, 50000n, 100000n, 500000n, 1000000n, 5000000n, 10000000n][tier()] * 1000000000000000000n; }
   function roomName(tierValue) { return ["Bamboo Room", "Jade Room", "Pearl Room", "Gold Room", "Imperial Room", "Phoenix Room", "Dragon Room"][Number(tierValue)] || "CallNIU Room"; }
-  function roomPrestige(tierValue) { return ["Open table for every Agent ID.", "For rising agents building their name.", "An elite table for respected agents.", "VIP gold table. Enter with presence.", "Royal VIP. A table worthy of an emperor.", "Legend VIP. Few agents dare to sit here.", "Sultan VIP · 至尊龙厅. The highest honour in CallNIU."][Number(tierValue)] || ""; }
+  function roomPrestige(tierValue) { return ["Casual table for every Agent ID.", "For skilled agents building their name.", "An elite table for respected agents.", "VIP professionals only in spirit. Enter with presence.", "Master agents at an imperial table.", "Grandmasters only in spirit. Few agents dare to sit here.", "Sultan professionals · 至尊龙厅. Professional against professional at the highest table in CallNIU."][Number(tierValue)] || ""; }
   function refreshRoomPrestige() { var box = document.getElementById("room-prestige"); if (box) box.innerHTML = "<strong>" + roomName(tier()) + "</strong><span>" + roomPrestige(tier()) + "</span>"; }
   function cardLabel(card) {
     var ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
