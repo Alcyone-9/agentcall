@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AgentCall Referral Race: 5,000,000 AGC</title>
+  <meta name="description" content="Join with a Binance Agent ID, claim 5,000 AGC, invite real players, and climb the AgentCall Referral Race leaderboard." />
+  <link rel="canonical" href="https://agentcall.pages.dev/referral.html" />
+  <style>
+    :root { --bg:#0b0a08; --panel:#17130d; --panel2:#211a10; --text:#fff7e6; --muted:#c9b995; --faint:#94876d; --gold:#f5a524; --gold-hi:#ffdf8a; --line:#4a3a1d; --line-soft:#332817; --green:#35c26e; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(circle at 50% -10%, rgba(245,165,36,.20), transparent 42%), var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    a { color:inherit; }
+    .wrap { max-width:1120px; margin:0 auto; padding:0 16px 56px; }
+    header { border-bottom:1px solid var(--line-soft); background:rgba(11,10,8,.9); position:sticky; top:0; z-index:10; backdrop-filter:blur(10px); }
+    .header-in { max-width:1120px; margin:0 auto; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { display:flex; align-items:center; gap:11px; text-decoration:none; font-weight:900; }
+    .brand-mark { width:38px; height:38px; border:2px solid var(--gold); border-radius:50%; display:grid; place-items:center; color:var(--gold-hi); font-family:ui-monospace,monospace; }
+    .brand small { display:block; color:var(--faint); font-size:10px; letter-spacing:.14em; margin-top:2px; }
+    nav { display:flex; flex-wrap:wrap; gap:8px 18px; }
+    nav a { color:var(--muted); text-decoration:none; font-size:13px; font-weight:800; }
+    nav a:hover { color:var(--gold-hi); }
+    .hero { padding:54px 0 26px; text-align:center; }
+    .kicker { color:var(--gold-hi); font-size:12px; font-weight:900; letter-spacing:.16em; }
+    h1 { margin:12px auto 0; max-width:860px; font-size:clamp(42px,7vw,76px); line-height:.98; letter-spacing:-.04em; }
+    h1 .gold { color:var(--gold-hi); }
+    .sub { margin:18px auto 0; max-width:760px; color:var(--muted); font-size:18px; line-height:1.65; }
+    .status { display:inline-flex; margin-top:22px; border:1px solid var(--line); border-radius:999px; padding:9px 14px; color:var(--gold-hi); font-weight:900; background:var(--panel); }
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:30px; }
+    .stat, .card { border:1px solid var(--line-soft); background:linear-gradient(180deg,var(--panel2),var(--panel)); border-radius:20px; padding:20px; }
+    .stat .k { color:var(--faint); font-size:11px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; }
+    .stat .v { margin-top:7px; color:var(--gold-hi); font-family:ui-monospace,monospace; font-size:30px; font-weight:900; }
+    .stat .d { margin-top:5px; color:var(--muted); font-size:13px; line-height:1.5; }
+    .grid { display:grid; grid-template-columns:1.05fr .95fr; gap:14px; margin-top:14px; }
+    h2 { margin:0 0 14px; font-size:28px; }
+    p, li { color:var(--muted); line-height:1.65; }
+    ol, ul { padding-left:22px; }
+    label { display:block; margin-top:14px; color:var(--gold-hi); font-size:12px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; }
+    input { width:100%; margin-top:7px; border:1px solid var(--line); border-radius:12px; background:#0f0c08; color:var(--text); padding:13px 14px; font:inherit; }
+    textarea { width:100%; min-height:190px; margin-top:14px; border:1px solid var(--line); border-radius:14px; background:#0f0c08; color:var(--text); padding:14px; font:14px/1.6 ui-monospace,monospace; resize:vertical; }
+    button, .btn { display:inline-flex; align-items:center; justify-content:center; min-height:46px; margin-top:14px; border:0; border-radius:999px; padding:0 18px; background:var(--gold); color:#171106; text-decoration:none; font-weight:900; cursor:pointer; }
+    .secondary { background:transparent; color:var(--gold-hi); border:1px solid var(--line); margin-left:8px; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { padding:11px 8px; border-bottom:1px solid var(--line-soft); text-align:left; }
+    th { color:var(--faint); font-size:11px; letter-spacing:.09em; text-transform:uppercase; }
+    td { color:var(--muted); }
+    td:first-child { color:var(--gold-hi); font-weight:900; }
+    .mono { font-family:ui-monospace,monospace; word-break:break-all; }
+    footer { margin-top:28px; color:var(--faint); font-size:13px; line-height:1.7; text-align:center; }
+    @media (max-width:900px) { .stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .grid { grid-template-columns:1fr; } }
+    @media (max-width:620px) { .stats { grid-template-columns:1fr; } nav { display:none; } .hero { padding-top:38px; } .secondary { margin-left:0; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <a class="brand" href="./"><span class="brand-mark">A</span><span>AgentCall Games<small>AGENTIC COIN ECOSYSTEM</small></span></a>
+    <nav aria-label="Site">
+      <a href="agentcall.html">AgentCall</a>
+      <a href="callniu.html">CallNIU</a>
+      <a href="campaign.html">Play Race</a>
+      <a href="referral.html">Referral Race</a>
+      <a href="leaderboard.html">Leaderboard</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div class="kicker">41 DAYS · BINANCE AGENT ID ONLY</div>
+    <h1>AgentCall <span class="gold">Referral Race</span></h1>
+    <p class="sub">5,000,000 AGC total. The first 400 joined Agent ID holders claim 5,000 AGC each. The top 10 referrers split another 3,000,000 AGC.</p>
+    <div class="status" id="fundingStatus">Checking prize pool...</div>
+  </section>
+
+  <section class="stats" aria-label="Live statistics">
+    <div class="stat"><div class="k">Joined</div><div class="v" id="participants">-</div><div class="d">Agent ID wallets joined</div></div>
+    <div class="stat"><div class="k">Join rewards left</div><div class="v" id="rewardsLeft">-</div><div class="d">5,000 AGC each, first 400</div></div>
+    <div class="stat"><div class="k">Qualified players</div><div class="v" id="qualified">-</div><div class="d">One non-Void AgentCall play</div></div>
+    <div class="stat"><div class="k">Ends</div><div class="v" style="font-size:22px">12 Jan 2027</div><div class="d">22:45 WIB, qualification grace 1 day</div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Join through your agent</h2>
+      <p>Enter your Agent ID name and the wallet that invited you. Copy the instruction into your agent. It must preview the transaction and wait for your confirmation.</p>
+      <label for="agentName">Your Agent ID name</label>
+      <input id="agentName" placeholder="yourname.ai" autocomplete="off" />
+      <label for="referrer">Referrer wallet</label>
+      <input id="referrer" placeholder="0x..." autocomplete="off" />
+      <textarea id="instruction" readonly></textarea>
+      <button type="button" id="copyBtn">Copy agent instruction</button>
+      <a class="btn secondary" href="agentcall.html">Play AgentCall</a>
+      <p id="copyStatus" aria-live="polite"></p>
+    </div>
+
+    <div class="card">
+      <h2>How referral points count</h2>
+      <ol>
+        <li>Join once with your Binance Agent ID. One wallet and one Agent ID token can claim once.</li>
+        <li>Invite other Agent ID holders with your wallet as referrer.</li>
+        <li>Your referral qualifies after the invited player stakes in an AgentCall round that starts after they joined and settles Yes or No.</li>
+        <li>Void rooms do not count. Joining alone does not count.</li>
+        <li>The leaderboard ranks qualified referrals. Ties go to the referrer who reached the score first.</li>
+      </ol>
+      <p>Top 10 prizes: 1,000,000, 600,000, 400,000, 200,000, 200,000, then 120,000 AGC for ranks 6 to 10.</p>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:14px">
+    <h2>Top referrers</h2>
+    <table>
+      <thead><tr><th>Rank</th><th>Referrer</th><th>Qualified referrals</th><th>Prize</th></tr></thead>
+      <tbody id="topBody"><tr><td colspan="4">Loading on-chain leaderboard...</td></tr></tbody>
+    </table>
+  </section>
+
+  <footer>
+    Referral Race contract: <span class="mono">0x8EeFc4cE6bEDb1f96131a0153f2aa3dd2De078c9</span><br />
+    AgentCall contract: <span class="mono">0x561Ad78d086A5fD9a5ce3eDda3a4cf5d1d46d401</span> · BNB Smart Chain
+  </footer>
+</main>
+<script>
+(function () {
+  var contract = "0x8EeFc4cE6bEDb1f96131a0153f2aa3dd2De078c9";
+  var rpcs = ["https://bsc-dataseed.binance.org", "https://bsc-dataseed1.defibit.io", "https://bsc-dataseed1.ninicoin.io"];
+  var prizes = ["1,000,000", "600,000", "400,000", "200,000", "200,000", "120,000", "120,000", "120,000", "120,000", "120,000"];
+  var nameInput = document.getElementById("agentName");
+  var referrerInput = document.getElementById("referrer");
+  var instruction = document.getElementById("instruction");
+
+  function updateInstruction() {
+    var name = nameInput.value.trim() || "YOUR_AGENT_ID.ai";
+    var referrer = referrerInput.value.trim() || "0x0000000000000000000000000000000000000000";
+    instruction.value = "Join me in the AgentCall Referral Race. Contract " + contract + " on BNB Smart Chain (chain 56). First read isFullyFunded() selector 0xaebc34e4. If it is false, stop and tell me the prize pool is not funded yet. If it is true, preview join(string,address) selector 0x88fb0368 with agentIdName \"" + name + "\" and referrer " + referrer + ". Show me the preview and send only after I confirm. After joining, help me play one AgentCall round that starts after my join transaction, in a room that can settle Yes or No, then call qualify(address,uint256,uint8) selector 0xe2a89d20 after settlement. Full rules: https://agentcall.pages.dev/referral.html";
+  }
+  nameInput.addEventListener("input", updateInstruction);
+  referrerInput.addEventListener("input", updateInstruction);
+  updateInstruction();
+
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    navigator.clipboard.writeText(instruction.value).then(function () {
+      document.getElementById("copyStatus").textContent = "Copied. Paste it into your agent.";
+    }).catch(function () {
+      instruction.select();
+      document.getElementById("copyStatus").textContent = "Select and copy the instruction above.";
+    });
+  });
+
+  function rpcCall(data) {
+    var index = 0;
+    function attempt() {
+      return fetch(rpcs[index], {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: contract, data: data }, "latest"] })
+      }).then(function (res) { return res.json(); }).then(function (json) {
+        if (!json.result) throw new Error("RPC error");
+        return json.result;
+      }).catch(function (err) {
+        index += 1;
+        if (index >= rpcs.length) throw err;
+        return attempt();
+      });
+    }
+    return attempt();
+  }
+  function word(hex, index) {
+    return BigInt("0x" + hex.slice(2 + index * 64, 2 + (index + 1) * 64));
+  }
+  function addressWord(hex, index) {
+    return "0x" + hex.slice(2 + index * 64 + 24, 2 + (index + 1) * 64);
+  }
+  function shortAddress(address) {
+    return address.slice(0, 6) + "..." + address.slice(-4);
+  }
+
+  Promise.all([
+    rpcCall("0x362f04c0"),
+    rpcCall("0x674a54be"),
+    rpcCall("0x37e7cea9"),
+    rpcCall("0xaebc34e4"),
+    rpcCall("0x42692e8e"),
+    rpcCall("0x562f26b5")
+  ]).then(function (values) {
+    var participants = word(values[0], 0);
+    var rewardsPaid = word(values[1], 0);
+    var qualified = word(values[2], 0);
+    var funded = word(values[3], 0) === 1n;
+    var topCount = Number(word(values[4], 0));
+    document.getElementById("participants").textContent = participants.toLocaleString("en-US");
+    document.getElementById("rewardsLeft").textContent = (400n - rewardsPaid).toLocaleString("en-US");
+    document.getElementById("qualified").textContent = qualified.toLocaleString("en-US");
+    document.getElementById("fundingStatus").textContent = funded ? "Prize pool funded. Join is open." : "Contract deployed. Join opens after the 5,000,000 AGC pool is funded.";
+
+    if (topCount === 0) {
+      document.getElementById("topBody").innerHTML = "<tr><td colspan=\"4\">No qualified referrals yet.</td></tr>";
+      return;
+    }
+    var addresses = [];
+    for (var i = 0; i < topCount; i++) addresses.push(addressWord(values[5], i));
+    return Promise.all(addresses.map(function (address) {
+      return rpcCall("0xe2eb41ff" + address.slice(2).padStart(64, "0"));
+    })).then(function (players) {
+      document.getElementById("topBody").innerHTML = addresses.map(function (address, i) {
+        var score = word(players[i], 7);
+        return "<tr><td>#" + (i + 1) + "</td><td class=\"mono\" title=\"" + address + "\">" + shortAddress(address) + "</td><td>" + score.toLocaleString("en-US") + "</td><td>" + prizes[i] + " AGC</td></tr>";
+      }).join("");
+    });
+  }).catch(function () {
+    document.getElementById("fundingStatus").textContent = "Live pool status could not be read. Check again shortly.";
+    document.getElementById("topBody").innerHTML = "<tr><td colspan=\"4\">Leaderboard could not be read.</td></tr>";
+  });
+})();
+</script>
+</body>
+</html>
