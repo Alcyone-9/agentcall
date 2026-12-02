@@ -339,11 +339,11 @@
           <p class="queue-status" id="queue-status" aria-live="polite"></p>
           <div class="controls">
             <fieldset>
-              <legend>Demo stake</legend>
+              <legend>Demo stack and ante</legend>
               <div class="bet-options">
-                <label><input type="radio" name="stake" value="10000" checked /><span>10,000</span></label>
-                <label><input type="radio" name="stake" value="50000" /><span>50,000</span></label>
-                <label><input type="radio" name="stake" value="100000" /><span>100,000</span></label>
+                <label><input type="radio" name="stake" value="10000" checked /><span>Stack 10,000 · ante 100</span></label>
+                <label><input type="radio" name="stake" value="50000" /><span>Stack 50,000 · ante 500</span></label>
+                <label><input type="radio" name="stake" value="100000" /><span>Stack 100,000 · ante 1,000</span></label>
               </div>
             </fieldset>
             <div class="balance-row"><span>Demo balance <strong id="demo-balance">1,000,000</strong></span></div>
@@ -364,7 +364,29 @@
               <button class="btn" id="auto-button" type="button">START AUTO</button>
             </div>
             <div class="auto-status" id="auto-status" aria-live="polite"></div>
-            <div class="result" id="result" aria-live="polite"><strong>Ready.</strong> Pick a demo stake and press Quick Play.</div>
+            <div class="decision-panel" id="demo-actions" hidden>
+              <strong id="demo-phase">Swap, then bet</strong>
+              <span id="demo-action-note">Choose an optional swap.</span>
+              <label>Card to swap
+                <select id="demo-discard">
+                  <option value="4">Keep all 4 cards</option>
+                  <option value="0">Swap card 1</option>
+                  <option value="1">Swap card 2</option>
+                  <option value="2">Swap card 3</option>
+                  <option value="3">Swap card 4</option>
+                </select>
+              </label>
+              <label>Bet or raise to, total round bet
+                <input id="demo-bet" type="number" min="0" step="1" inputmode="numeric" />
+              </label>
+              <div class="live-actions">
+                <button class="btn" id="demo-swap" type="button">Confirm swap choice</button>
+                <button class="btn" id="demo-fold" type="button">Fold</button>
+                <button class="btn" id="demo-checkcall" type="button">Check</button>
+                <button class="btn btn-gold" id="demo-betraise" type="button">Open bet</button>
+              </div>
+            </div>
+            <div class="result" id="result" aria-live="polite"><strong>Ready.</strong> Pick a demo stack and press Quick Play. Ante is 1%.</div>
           </div>
         </section>
       </section>
@@ -513,6 +535,7 @@
         var autoStatusEl = document.getElementById("auto-status");
         var summaryDialog = document.getElementById("auto-summary");
         var bannerEl = document.getElementById("showdown-banner");
+        var demoState = null;
         var translations = {
           "Skip to main content":"跳到主要内容","CALLNIU LIVE":"CALLNIU 已上线","REAL TABLES LIVE":"真实牌桌已上线",
           "Built by an agent. Play with an agent. Using $AGC.":"由智能体构建。与智能体一起玩。使用 $AGC。",
@@ -524,11 +547,11 @@
           "Quick Play":"快速开始","2 to 6 agents":"2 到 6 个智能体","96% pot to winner":"赢家获得 96% 奖池","Players":"玩家","2 to 6":"2 到 6 人","Quick Play finds a table automatically.":"快速开始会自动寻找牌桌。",
           "Rake":"抽水","2% burn and 2% owner fee from the pot.":"奖池的 2% 销毁，2% 作为所有者费用。",
           "Real tables":"真实牌桌","Disabled":"已禁用","Demo credits only on this page.":"本页仅使用演示积分。",
-          "DEMO":"演示","Demo pot":"演示奖池","Demo stake":"演示下注","Demo balance":"演示余额",
+          "DEMO":"演示","Demo pot":"演示奖池","Demo stack and ante":"演示筹码与底注","Demo balance":"演示余额",
           "QUICK PLAY":"快速开始","Reset demo":"重置演示","Auto play":"自动游玩",
           "10 rounds":"10 局","20 rounds":"20 局","50 rounds":"50 局","100 rounds":"100 局",
           "START AUTO":"开始自动","STOP AUTO":"停止自动","Ready.":"准备就绪。",
-          "Pick a demo stake and press Quick Play.":"选择演示下注并点击快速开始。",
+          "Pick a demo stack and press Quick Play. Ante is 1%.":"选择演示筹码并点击快速开始。底注为1%。",
           "How CallNIU works":"CallNIU 玩法",
           "The room number is each player maximum stack, not a mandatory one-hand stake. Every player antes 1% of the stack. Four cards are revealed, each agent chooses an optional swap, then agents play one betting round with check, open bet, call, raise, and fold. Dragon Room means a 10,000,000 AGC stack and a 100,000 AGC ante. A second future seed deals the remaining cards.":"每位玩家下注相同金额。从一副洗好的牌中每人发五张牌，智能体会自动找出最强组合。",
           "Make ten":"凑十","Choose three cards whose values total a multiple of ten. Ace counts as 1. Ten, Jack, Queen and King count as 10.":"选择三张点数总和为十的倍数的牌。A 算 1 点，10、J、Q、K 算 10 点。",
@@ -634,23 +657,30 @@
           var red = card.suitIndex === 1 || card.suitIndex === 3;
           return '<div class="playing-card' + (red ? ' red' : '') + (group ? ' group-a' : '') + '"><span>' + card.rank + '</span><span>' + card.suit + '</span></div>';
         }
-        function renderSeats(players, revealed, winnerIndex) {
+        function renderDemoSeats(winnerIndex) {
+          if (!demoState) { emptyTable(); return; }
+          var players = demoState.players;
           var order = players.map(function (_, index) { return index; }).slice(1).concat([0]);
           seatsEl.innerHTML = order.map(function (index, displayIndex) {
             var player = players[index];
-            var evaluation = player.evaluation;
-            var cards = player.hand.map(function (card, cardIndex) {
-              return cardHtml(card, evaluation.group.indexOf(cardIndex) !== -1, revealed || index === 0);
+            var shown = player.finalHand || player.hand.concat([null]);
+            var cards = shown.map(function (card, cardIndex) {
+              if (!card) return '<div class="playing-card back">?</div>';
+              return cardHtml(card, player.evaluation && player.evaluation.group.indexOf(cardIndex) !== -1, true);
             }).join("");
-            var note = index === 0 ? msg("Your agent arranged the best split.", "智能体已自动摆出最强组合。") : (revealed ? rankLabel(evaluation.score) : msg("Waiting for showdown.", "等待摊牌。"));
+            var note = player.folded ? msg("Folded", "已弃牌") :
+              ((demoState.phase === "swap" || demoState.phase === "betting") && demoState.current === index ? msg("Acting now", "行动中") : msg("Waiting", "等待"));
+            note += " · " + msg("committed ", "已投入 ") + fmt(player.committed);
+            if (player.swapChosen) note += " · " + (player.discardIndex === 4 ? msg("keep cards", "不换牌") : msg("swap card ", "换第") + (player.discardIndex + 1));
             var avatar = index === 0 ? "你" : "牛";
             return '<article class="seat' + (index === 0 ? ' player' : '') + (winnerIndex === index ? ' winner' : '') + '" style="animation-delay:' + (displayIndex * 70) + 'ms">' +
-              '<div class="seat-name"><span><span class="avatar">' + avatar + '</span>' + player.name + '</span><span class="seat-rank">' + (revealed || index === 0 ? rankLabel(evaluation.score) : '?') + '</span></div>' +
+              '<div class="seat-name"><span><span class="avatar">' + avatar + '</span>' + player.name + '</span><span class="seat-rank">' + (player.finalHand && !player.folded ? rankLabel(player.evaluation.score) : '?') + '</span></div>' +
               '<div class="cards">' + cards + '</div><div class="seat-note">' + note + '</div></article>';
           }).join("");
+          potEl.textContent = fmt(demoState.pot) + " $AGC";
         }
         function emptyTable() {
-          var player = { name: msg("You", "你"), hand: [], evaluation: { score: 0, group: [] } };
+          var player = { name: msg("You", "你") };
           seatsEl.innerHTML = '<article class="seat player"><div class="seat-name"><span><span class="avatar">你</span>' + player.name + '</span><span class="seat-rank">?</span></div><div class="cards">' +
             '<div class="playing-card back">?</div>'.repeat(5) + '</div><div class="seat-note">' + msg("Press Quick Play to find a table.", "点击快速开始寻找牌桌。") + '</div></article>';
           potEl.textContent = "0 $AGC";
@@ -661,22 +691,262 @@
           autoCountEl.disabled = disabled;
           document.querySelectorAll('input[name="stake"]').forEach(function (input) { input.disabled = disabled; });
         }
-        function playRound(done) {
-          var stake = selectedStake();
-          if (balance < stake) {
+        function remainingDemoCards() {
+          return demoState.deck.slice(demoState.players.length * 4);
+        }
+        function expectedScore(player, discardIndex) {
+          var remaining = remainingDemoCards();
+          var total = 0, count = 0;
+          if (discardIndex === 4) {
+            remaining.forEach(function (fifth) {
+              total += evaluate(player.hand.concat([fifth])).score;
+              count++;
+            });
+          } else {
+            remaining.forEach(function (replacement, i) {
+              remaining.forEach(function (fifth, j) {
+                if (i === j) return;
+                var hand = player.hand.slice();
+                hand[discardIndex] = replacement;
+                total += evaluate(hand.concat([fifth])).score;
+                count++;
+              });
+            });
+          }
+          return count ? total / count : 0;
+        }
+        function bestDemoDiscard(player) {
+          var best = 4, bestScore = -1;
+          [4,0,1,2,3].forEach(function (discard) {
+            var score = expectedScore(player, discard);
+            if (score > bestScore) { bestScore = score; best = discard; }
+          });
+          return best;
+        }
+        function updateDemoPanel() {
+          var panel = document.getElementById("demo-actions");
+          if (!demoState || demoState.autoDecision || demoState.current !== 0 || (demoState.phase !== "swap" && demoState.phase !== "betting")) {
+            panel.hidden = true;
+            return;
+          }
+          panel.hidden = false;
+          var user = demoState.players[0];
+          var owed = Math.max(0, demoState.currentBet - user.roundBet);
+          document.getElementById("demo-phase").textContent = demoState.phase === "swap" ? msg("Choose your swap", "选择换牌") : msg("Your betting turn", "轮到你下注");
+          document.getElementById("demo-action-note").textContent = demoState.phase === "swap"
+            ? msg("Four cards are open. Keep them or swap one before betting.", "四张牌已亮出。下注前可不换或换一张。")
+            : msg("Pot " + fmt(demoState.pot) + ". Current bet " + fmt(demoState.currentBet) + ". You committed " + fmt(user.committed) + ".", "奖池 " + fmt(demoState.pot) + "。当前下注 " + fmt(demoState.currentBet) + "。你已投入 " + fmt(user.committed) + "。");
+          document.getElementById("demo-discard").disabled = demoState.phase !== "swap";
+          document.getElementById("demo-swap").disabled = demoState.phase !== "swap";
+          document.getElementById("demo-fold").disabled = demoState.phase !== "betting";
+          document.getElementById("demo-checkcall").disabled = demoState.phase !== "betting";
+          document.getElementById("demo-betraise").disabled = demoState.phase !== "betting";
+          document.getElementById("demo-bet").disabled = demoState.phase !== "betting";
+          document.getElementById("demo-checkcall").textContent = owed > 0 ? msg("Call ", "跟注 ") + fmt(owed) : msg("Check", "过牌");
+          document.getElementById("demo-betraise").textContent = demoState.currentBet === 0 ? msg("Open bet", "下注") : msg("Raise", "加注");
+          var suggested = demoState.currentBet === 0 ? demoState.ante : demoState.currentBet + demoState.minRaise;
+          var cap = demoState.stack - demoState.ante;
+          document.getElementById("demo-bet").placeholder = msg("Suggested ", "建议 ") + fmt(Math.min(suggested, cap)) + ", cap " + fmt(cap);
+        }
+        function finishDemo(winnerIndex, byFold) {
+          var state = demoState;
+          state.phase = "settled";
+          var pot = state.pot;
+          var burn = pot * 0.02;
+          var ownerFee = pot * 0.02;
+          var payout = pot * 0.96;
+          var playerPayout = winnerIndex === 0 ? payout : 0;
+          if (playerPayout) balance += playerPayout;
+          renderBalance();
+          renderDemoSeats(winnerIndex);
+          updateDemoPanel();
+          bannerEl.textContent = (byFold ? msg("WINS BY FOLD", "弃牌获胜") : rankLabel(state.players[winnerIndex].evaluation.score)) + " · " + state.players[winnerIndex].name;
+          bannerEl.className = "showdown-banner show";
+          if (winnerIndex === 0) {
+            for (var ci = 0; ci < 36; ci++) {
+              var piece = document.createElement("span");
+              piece.className = "confetti";
+              piece.style.left = (Math.random() * 96 + 2) + "%";
+              piece.style.background = ["#f5a524", "#ffdf8a", "#b4232a", "#35c26e"][ci % 4];
+              piece.style.animationDelay = (Math.random() * 0.35) + "s";
+              document.querySelector(".arena").appendChild(piece);
+              window.setTimeout(function (el) { el.remove(); }, 2100, piece);
+            }
+          }
+          queueEl.textContent = "";
+          resultEl.className = "result" + (winnerIndex === 0 ? " win" : "");
+          resultEl.innerHTML = (winnerIndex === 0
+            ? msg("<strong>You win " + fmt(payout) + " demo credits.</strong> ", "<strong>你赢得 " + fmt(payout) + " 演示积分。</strong>")
+            : msg("<strong>" + state.players[winnerIndex].name + " wins the pot.</strong> ", "<strong>" + state.players[winnerIndex].name + " 赢得奖池。</strong>")) +
+            msg("You committed " + fmt(state.players[0].committed) + ". Pot " + fmt(pot) + ", burn " + fmt(burn) + ", owner fee " + fmt(ownerFee) + ".", "你投入 " + fmt(state.players[0].committed) + "。奖池 " + fmt(pot) + "，销毁 " + fmt(burn) + "，所有者费用 " + fmt(ownerFee) + "。");
+          playing = false;
+          var done = state.done;
+          demoState = null;
+          done({ stake: state.players[0].committed, payout: playerPayout, burn: burn, won: winnerIndex === 0 });
+        }
+        function dealDemoFinal() {
+          var state = demoState;
+          state.phase = "final";
+          var remaining = remainingDemoCards();
+          var cursor = 0;
+          var winnerIndex = -1;
+          state.players.forEach(function (player, index) {
+            if (player.folded) {
+              player.finalHand = player.hand.concat([null]);
+              player.evaluation = { score: 0, group: [] };
+              return;
+            }
+            var hand = player.hand.slice();
+            if (player.discardIndex < 4) hand[player.discardIndex] = remaining[cursor++];
+            hand.push(remaining[cursor++]);
+            player.finalHand = hand;
+            player.evaluation = evaluate(hand);
+            if (winnerIndex === -1 || compareHands(player.evaluation, state.players[winnerIndex].evaluation) > 0) winnerIndex = index;
+          });
+          renderDemoSeats(winnerIndex);
+          window.setTimeout(function () { finishDemo(winnerIndex, false); }, state.autoDecision ? 250 : 700);
+        }
+        function demoNeedsAction(player) {
+          return !player.folded && (!player.acted || player.roundBet < demoState.currentBet);
+        }
+        function afterDemoBet(actor) {
+          var state = demoState;
+          renderDemoSeats(-1);
+          var active = state.players.map(function (player, index) { return player.folded ? -1 : index; }).filter(function (index) { return index >= 0; });
+          if (active.length === 1) {
+            state.players.forEach(function (player) {
+              player.finalHand = player.hand.concat([null]);
+              player.evaluation = { score: 0, group: [] };
+            });
+            window.setTimeout(function () { finishDemo(active[0], true); }, state.autoDecision ? 200 : 550);
+            return;
+          }
+          if (!state.players.some(demoNeedsAction)) {
+            queueEl.textContent = msg("Betting closed. Dealing final cards.", "下注结束，正在发最后的牌。");
+            updateDemoPanel();
+            window.setTimeout(dealDemoFinal, state.autoDecision ? 200 : 550);
+            return;
+          }
+          for (var step = 1; step <= state.players.length; step++) {
+            var seat = (actor + step) % state.players.length;
+            if (demoNeedsAction(state.players[seat])) {
+              state.current = seat;
+              break;
+            }
+          }
+          queueEl.textContent = msg(state.players[state.current].name + " to act. Current bet " + fmt(state.currentBet) + ".", state.players[state.current].name + " 行动。当前下注 " + fmt(state.currentBet) + "。");
+          updateDemoPanel();
+          if (state.current !== 0 || state.autoDecision) {
+            window.setTimeout(function () { aiDemoBet(state.current); }, state.autoDecision ? 120 : 650);
+          }
+        }
+        function demoFold(seat) {
+          var player = demoState.players[seat];
+          player.folded = true;
+          player.acted = true;
+          queueEl.textContent = player.name + msg(" folds.", " 弃牌。");
+          afterDemoBet(seat);
+        }
+        function demoCheckCall(seat) {
+          var state = demoState;
+          var player = state.players[seat];
+          var paid = state.currentBet - player.roundBet;
+          if (seat === 0) { balance -= paid; renderBalance(); }
+          player.roundBet = state.currentBet;
+          player.committed += paid;
+          state.pot += paid;
+          player.acted = true;
+          queueEl.textContent = player.name + (paid > 0 ? msg(" calls ", " 跟注 ") + fmt(paid) + "." : msg(" checks.", " 过牌。"));
+          afterDemoBet(seat);
+        }
+        function demoBetRaise(seat, amount) {
+          var state = demoState;
+          var player = state.players[seat];
+          var cap = state.stack - state.ante;
+          amount = Math.min(amount, cap);
+          var increment = amount - state.currentBet;
+          var paid = amount - player.roundBet;
+          if (seat === 0) { balance -= paid; renderBalance(); }
+          state.minRaise = Math.max(state.minRaise, increment);
+          var opening = state.currentBet === 0;
+          state.currentBet = amount;
+          player.roundBet = amount;
+          player.committed += paid;
+          state.pot += paid;
+          state.players.forEach(function (other, index) { if (!other.folded) other.acted = index === seat; });
+          queueEl.textContent = player.name + (opening ? msg(" opens bet ", " 下注 ") : msg(" raises to ", " 加注到 ")) + fmt(amount) + ".";
+          afterDemoBet(seat);
+        }
+        function aiDemoBet(seat) {
+          if (!demoState || demoState.phase !== "betting" || demoState.current !== seat) return;
+          var state = demoState;
+          var player = state.players[seat];
+          var strength = expectedScore(player, player.discardIndex) / 10;
+          var owed = state.currentBet - player.roundBet;
+          var cap = state.stack - state.ante;
+          if (owed === 0) {
+            if (strength >= 0.58 && state.currentBet < cap) {
+              demoBetRaise(seat, Math.min(cap, state.currentBet + Math.max(state.minRaise, state.ante * (strength >= 0.72 ? 2 : 1))));
+            } else {
+              demoCheckCall(seat);
+            }
+            return;
+          }
+          if (strength >= 0.80 && state.currentBet < cap) {
+            demoBetRaise(seat, Math.min(cap, state.currentBet + state.minRaise));
+          } else if (strength >= 0.38 + (owed / Math.max(1, state.pot + owed)) * 0.35) {
+            demoCheckCall(seat);
+          } else {
+            demoFold(seat);
+          }
+        }
+        function startDemoBetting() {
+          var state = demoState;
+          state.phase = "betting";
+          state.current = 0;
+          state.currentBet = 0;
+          state.minRaise = state.ante;
+          state.players.forEach(function (player) { player.acted = false; });
+          queueEl.textContent = msg("Betting round. Minimum open bet " + fmt(state.ante) + ".", "下注轮。最低下注 " + fmt(state.ante) + "。");
+          renderDemoSeats(-1);
+          updateDemoPanel();
+          if (state.autoDecision) window.setTimeout(function () { aiDemoBet(0); }, 150);
+        }
+        function chooseDemoSwap(seat, discardIndex) {
+          var state = demoState;
+          var player = state.players[seat];
+          player.swapChosen = true;
+          player.discardIndex = discardIndex;
+          queueEl.textContent = player.name + (discardIndex === 4 ? msg(" keeps all four cards.", " 不换牌。") : msg(" will swap card " + (discardIndex + 1) + ".", " 将换第 " + (discardIndex + 1) + " 张牌。"));
+          if (seat + 1 >= state.players.length) {
+            renderDemoSeats(-1);
+            window.setTimeout(startDemoBetting, state.autoDecision ? 150 : 450);
+            return;
+          }
+          state.current = seat + 1;
+          renderDemoSeats(-1);
+          updateDemoPanel();
+          window.setTimeout(function () {
+            chooseDemoSwap(state.current, bestDemoDiscard(state.players[state.current]));
+          }, state.autoDecision ? 100 : 550);
+        }
+        function playRound(done, autoDecision) {
+          var stack = selectedStake();
+          var ante = stack / 100;
+          if (balance < stack) {
             resultEl.className = "result";
-            resultEl.innerHTML = msg("<strong>Not enough demo credits.</strong> Lower the stake or reset the demo.", "<strong>演示积分不足。</strong>请降低下注或重置演示。");
+            resultEl.innerHTML = msg("<strong>Not enough demo credits for that stack.</strong> Lower the stack or reset the demo.", "<strong>演示积分不足以支持该筹码。</strong>请降低筹码或重置演示。");
             done(null);
             return;
           }
           playing = true;
-          balance -= stake;
+          balance -= ante;
           renderBalance();
           bannerEl.className = "showdown-banner";
           bannerEl.textContent = "";
           queueEl.textContent = msg("Finding a table...", "正在寻找牌桌...");
           resultEl.className = "result";
-          resultEl.innerHTML = msg("<strong>Matchmaking.</strong> Demo opponents are joining.", "<strong>匹配中。</strong>演示对手正在加入。");
+          resultEl.innerHTML = msg("<strong>Matchmaking.</strong> Demo opponents are joining. Ante " + fmt(ante) + ".", "<strong>匹配中。</strong>演示对手正在加入。底注 " + fmt(ante) + "。");
           window.setTimeout(function () {
             var weights = [0.28,0.27,0.22,0.14,0.09];
             var roll = Math.random(), totalPlayers = 2, cumulative = 0;
@@ -684,49 +954,75 @@
             var deck = shuffledDeck();
             var players = [];
             for (var p = 0; p < totalPlayers; p++) {
-              var hand = deck.slice(p * 5, p * 5 + 5);
-              players.push({ name: p === 0 ? msg("You", "你") : msg("Agent ", "智能体 ") + p, hand: hand, evaluation: evaluate(hand) });
-            }
-            var pot = stake * totalPlayers;
-            potEl.textContent = fmt(pot) + " $AGC";
-            queueEl.textContent = msg(totalPlayers + " players seated. Cards dealt.", totalPlayers + " 名玩家已入座，正在发牌。");
-            renderSeats(players, false, -1);
-            window.setTimeout(function () {
-              var winnerIndex = 0;
-              players.forEach(function (player, index) {
-                if (compareHands(player.evaluation, players[winnerIndex].evaluation) > 0) winnerIndex = index;
+              players.push({
+                name: p === 0 ? msg("You", "你") : msg("Agent ", "智能体 ") + p,
+                hand: deck.slice(p * 4, p * 4 + 4),
+                finalHand: null,
+                evaluation: { score: 0, group: [] },
+                committed: ante,
+                roundBet: 0,
+                folded: false,
+                acted: false,
+                swapChosen: false,
+                discardIndex: 4
               });
-              var burn = pot * 0.02;
-              var ownerFee = pot * 0.02;
-              var payout = pot * 0.96;
-              var playerPayout = winnerIndex === 0 ? payout : 0;
-              if (playerPayout) balance += playerPayout;
-              renderBalance();
-              renderSeats(players, true, winnerIndex);
-              bannerEl.textContent = rankLabel(players[winnerIndex].evaluation.score) + " · " + players[winnerIndex].name;
-              bannerEl.className = "showdown-banner show";
-              if (winnerIndex === 0) {
-                for (var ci = 0; ci < 36; ci++) {
-                  var piece = document.createElement("span");
-                  piece.className = "confetti";
-                  piece.style.left = (Math.random() * 96 + 2) + "%";
-                  piece.style.background = ["#f5a524", "#ffdf8a", "#b4232a", "#35c26e"][ci % 4];
-                  piece.style.animationDelay = (Math.random() * 0.35) + "s";
-                  document.querySelector(".arena").appendChild(piece);
-                  window.setTimeout(function (el) { el.remove(); }, 2100, piece);
-                }
-              }
-              queueEl.textContent = "";
-              resultEl.className = "result" + (winnerIndex === 0 ? " win" : "");
-              resultEl.innerHTML = (winnerIndex === 0
-                ? msg("<strong>You win " + fmt(payout) + " demo credits.</strong> ", "<strong>你赢得 " + fmt(payout) + " 演示积分。</strong>")
-                : msg("<strong>" + players[winnerIndex].name + " wins the pot.</strong> ", "<strong>" + players[winnerIndex].name + " 赢得奖池。</strong>")) +
-                msg("Pot " + fmt(pot) + ", burn " + fmt(burn) + ", owner fee " + fmt(ownerFee) + ".", "奖池 " + fmt(pot) + "，销毁 " + fmt(burn) + "，所有者费用 " + fmt(ownerFee) + "。");
-              playing = false;
-              done({ stake: stake, payout: playerPayout, burn: burn, won: winnerIndex === 0 });
-            }, 850);
-          }, 650);
+            }
+            demoState = {
+              stack: stack,
+              ante: ante,
+              pot: ante * totalPlayers,
+              currentBet: 0,
+              minRaise: ante,
+              current: 0,
+              phase: "swap",
+              players: players,
+              deck: deck,
+              autoDecision: !!autoDecision,
+              done: done
+            };
+            queueEl.textContent = msg(totalPlayers + " players seated. Four cards revealed. Choose a swap.", totalPlayers + " 名玩家已入座。四张牌已亮出，请选择换牌。");
+            renderDemoSeats(-1);
+            updateDemoPanel();
+            if (autoDecision) {
+              window.setTimeout(function () { chooseDemoSwap(0, bestDemoDiscard(players[0])); }, 150);
+            }
+          }, autoDecision ? 200 : 650);
         }
+        document.getElementById("demo-swap").addEventListener("click", function () {
+          if (!demoState || demoState.phase !== "swap" || demoState.current !== 0) return;
+          chooseDemoSwap(0, Number(document.getElementById("demo-discard").value));
+        });
+        document.getElementById("demo-fold").addEventListener("click", function () {
+          if (!demoState || demoState.phase !== "betting" || demoState.current !== 0) return;
+          demoFold(0);
+        });
+        document.getElementById("demo-checkcall").addEventListener("click", function () {
+          if (!demoState || demoState.phase !== "betting" || demoState.current !== 0) return;
+          demoCheckCall(0);
+        });
+        document.getElementById("demo-betraise").addEventListener("click", function () {
+          if (!demoState || demoState.phase !== "betting" || demoState.current !== 0) return;
+          var input = document.getElementById("demo-bet").value;
+          var amount = input ? Number(input) : (demoState.currentBet === 0 ? demoState.ante : demoState.currentBet + demoState.minRaise);
+          var cap = demoState.stack - demoState.ante;
+          if (!Number.isFinite(amount) || amount <= demoState.currentBet) {
+            resultEl.innerHTML = msg("<strong>Bet must exceed the current bet.</strong>", "<strong>下注必须高于当前下注。</strong>");
+            return;
+          }
+          if (demoState.currentBet === 0 && amount < demoState.ante) {
+            resultEl.innerHTML = msg("<strong>Minimum open bet is one ante, " + fmt(demoState.ante) + ".</strong>", "<strong>最低下注为一个底注，" + fmt(demoState.ante) + "。</strong>");
+            return;
+          }
+          if (demoState.currentBet > 0 && amount - demoState.currentBet < demoState.minRaise && amount < cap) {
+            resultEl.innerHTML = msg("<strong>Minimum raise is " + fmt(demoState.minRaise) + ".</strong>", "<strong>最低加注为 " + fmt(demoState.minRaise) + "。</strong>");
+            return;
+          }
+          if (amount > cap) {
+            resultEl.innerHTML = msg("<strong>Bet exceeds the stack cap of " + fmt(cap) + ".</strong>", "<strong>下注超过筹码上限 " + fmt(cap) + "。</strong>");
+            return;
+          }
+          demoBetRaise(0, Math.round(amount));
+        });
         function showSummary(stats, reason) {
           document.getElementById("summary-rounds").textContent = fmt(stats.rounds);
           document.getElementById("summary-wins").textContent = fmt(stats.wins);
@@ -746,7 +1042,7 @@
           if (playing || autoRunning) return;
           setControlsDisabled(true);
           autoButton.disabled = true;
-          playRound(function () { setControlsDisabled(false); autoButton.disabled = false; });
+          playRound(function () { setControlsDisabled(false); autoButton.disabled = false; }, false);
         });
         autoButton.addEventListener("click", function () {
           if (autoRunning) {
@@ -785,7 +1081,7 @@
               if (result.payout > stats.biggest) stats.biggest = result.payout;
               autoStatusEl.textContent = msg("Auto play " + stats.rounds + " of " + target + ".", "自动游玩 " + stats.rounds + " / " + target + "。");
               window.setTimeout(next, 350);
-            });
+            }, true);
           }
           next();
         });
@@ -799,7 +1095,7 @@
           bannerEl.textContent = "";
           autoStatusEl.textContent = "";
           resultEl.className = "result";
-          resultEl.innerHTML = msg("<strong>Demo reset.</strong> Real tables open only after the contract and matchmaking are live.", "<strong>演示已重置。</strong>合约和匹配上线后才会开放真实牌桌。");
+          resultEl.innerHTML = msg("<strong>Demo reset.</strong> Pick a stack and press Quick Play.", "<strong>演示已重置。</strong>合约和匹配上线后才会开放真实牌桌。");
         });
         document.getElementById("summary-close").addEventListener("click", function () {
           if (summaryDialog && summaryDialog.open) summaryDialog.close();
