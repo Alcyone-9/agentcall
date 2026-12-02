@@ -309,7 +309,7 @@
           <div class="status-grid" aria-label="CallNIU launch status">
             <div class="status-card"><div class="k">Players</div><div class="v">2 to 6</div><div class="n">Quick Play finds a table automatically.</div></div>
             <div class="status-card"><div class="k">Rake</div><div class="v">4%</div><div class="n">2% burn and 2% owner fee from the pot.</div></div>
-            <div class="status-card"><div class="k">Real tables</div><div class="v">Live</div><div class="n">10,000 to 10,000,000 AGC.</div></div>
+            <div class="status-card"><div class="k">Real tables</div><div class="v">Live</div><div class="n">Bamboo Room to Dragon Room, 10,000 to 10,000,000 AGC.</div></div>
           </div>
         </div>
 
@@ -370,13 +370,13 @@
           <fieldset>
             <legend>Real stake</legend>
             <div class="bet-options">
-              <label><input type="radio" name="live-tier" value="0" checked /><span>10,000</span></label>
-              <label><input type="radio" name="live-tier" value="1" /><span>50,000</span></label>
-              <label><input type="radio" name="live-tier" value="2" /><span>100,000</span></label>
-              <label><input type="radio" name="live-tier" value="3" /><span>500,000</span></label>
-              <label><input type="radio" name="live-tier" value="4" /><span>1,000,000</span></label>
-              <label><input type="radio" name="live-tier" value="5" /><span>5,000,000</span></label>
-              <label><input type="radio" name="live-tier" value="6" /><span>10,000,000</span></label>
+              <label><input type="radio" name="live-tier" value="0" checked /><span>Bamboo Room · 10,000</span></label>
+              <label><input type="radio" name="live-tier" value="1" /><span>Jade Room · 50,000</span></label>
+              <label><input type="radio" name="live-tier" value="2" /><span>Pearl Room · 100,000</span></label>
+              <label><input type="radio" name="live-tier" value="3" /><span>Gold Room · 500,000</span></label>
+              <label><input type="radio" name="live-tier" value="4" /><span>Imperial Room · 1,000,000</span></label>
+              <label><input type="radio" name="live-tier" value="5" /><span>Phoenix Room · 5,000,000</span></label>
+              <label><input type="radio" name="live-tier" value="6" /><span>Dragon Room 龙 · 10,000,000</span></label>
             </div>
           </fieldset>
         </div>
@@ -837,6 +837,7 @@
     return checked ? Number(checked.value) : 0;
   }
   function stakeWei() { return [10000n, 50000n, 100000n, 500000n, 1000000n, 5000000n, 10000000n][tier()] * 1000000000000000000n; }
+  function roomName(tierValue) { return ["Bamboo Room", "Jade Room", "Pearl Room", "Gold Room", "Imperial Room", "Phoenix Room", "Dragon Room"][Number(tierValue)] || "CallNIU Room"; }
   function cardLabel(card) {
     var ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
     var suits = ["♠", "♥", "♣", "♦"];
@@ -892,7 +893,7 @@
       el("live-balance").textContent = fmtWei(inGame);
       if (activeTable === 0n) {
         table = null; players = []; renderSeats([]);
-        setStatus("Connected as " + short(account) + ". Choose a stake, approve the exact amount and join the next table.");
+        setStatus("Connected as " + short(account) + ". Choose a room, approve the exact stake and join the next table.");
         updateButtons();
         return null;
       }
@@ -908,7 +909,7 @@
         };
         players = decodeAddressArray(tableValues[1]);
         var stateText = ["No table", "Waiting for players", "Dealing, seed block " + table.seedBlock.toString(), "Settled", "Cancelled"][Number(table.state)];
-        setStatus("Table #" + activeTable.toString() + ": " + stateText + ". " + table.playerCount.toString() + " of 6 seats filled. Pot " + fmtWei(table.stake * table.playerCount) + ".");
+        setStatus(roomName(table.tier) + " table #" + activeTable.toString() + ": " + stateText + ". " + table.playerCount.toString() + " of 6 seats filled. Pot " + fmtWei(table.stake * table.playerCount) + ".");
         updateButtons();
         if (table.state !== 2n && table.state !== 3n) { renderSeats([]); return null; }
         return Promise.all(players.map(function (_, seat) {
@@ -963,7 +964,7 @@
       if (decodeUint(hex, 0) >= stake) return null;
       return send(AGC, SEL.approve + word(CONTRACT) + word(stake), "Approving " + fmtWei(stake) + ".");
     }).then(function () {
-      return send(CONTRACT, SEL.join + word(tier()), "Joining CallNIU table.");
+      return send(CONTRACT, SEL.join + word(tier()), "Joining " + roomName(tier()) + ".");
     }).then(refresh).catch(function (err) { setStatus("Join failed: " + err.message); refresh(); });
   });
   el("live-start").addEventListener("click", function () {
