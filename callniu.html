@@ -126,6 +126,16 @@
       .bet-options span { min-height: var(--touch); display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: var(--panel-2); border-radius: var(--radius); font-family: "JetBrains Mono", monospace; font-weight: 700; font-variant-numeric: tabular-nums; padding: 10px 8px; text-align: center; }
       .bet-options input:checked + span { border-color: var(--gold); color: #191204; background: var(--gold); }
       .bet-options input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+      .room-options { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
+      .room-options span { flex-direction: column; gap: 3px; line-height: 1.25; }
+      .room-options small { font-family: inherit; font-size: 10px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; opacity: .72; }
+      .room-options .vip span { border-color: rgba(216, 164, 65, .55); background: linear-gradient(145deg, rgba(216, 164, 65, .16), var(--panel-2)); }
+      .room-options .royal span { border-color: rgba(190, 45, 45, .72); background: linear-gradient(145deg, rgba(145, 20, 24, .38), rgba(216, 164, 65, .14)); }
+      .room-options .dragon span { border-color: #d8a441; color: #ffe6a3; background: linear-gradient(145deg, #5b0d12, #231106 58%, #6b4308); box-shadow: inset 0 0 0 1px rgba(255, 230, 163, .18), 0 8px 24px rgba(0, 0, 0, .28); }
+      .room-options .dragon input:checked + span { color: #2b1600; background: linear-gradient(135deg, #ffe6a3, #d8a441 55%, #9a650f); }
+      .room-prestige { margin-top: 12px; border: 1px solid rgba(216, 164, 65, .42); border-radius: var(--radius); padding: 12px 14px; text-align: center; color: #ffe6a3; background: linear-gradient(120deg, rgba(91, 13, 18, .72), rgba(35, 17, 6, .92), rgba(107, 67, 8, .72)); }
+      .room-prestige strong { display: block; font-size: 18px; letter-spacing: .04em; }
+      .room-prestige span { display: block; margin-top: 3px; color: #f4d58a; font-size: 13px; }
       .balance-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14px; }
       .balance-row strong { color: var(--text); font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
       .spin-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
@@ -369,15 +379,16 @@
         <div class="controls">
           <fieldset>
             <legend>Real stake</legend>
-            <div class="bet-options">
-              <label><input type="radio" name="live-tier" value="0" checked /><span>Bamboo Room · 10,000</span></label>
-              <label><input type="radio" name="live-tier" value="1" /><span>Jade Room · 50,000</span></label>
-              <label><input type="radio" name="live-tier" value="2" /><span>Pearl Room · 100,000</span></label>
-              <label><input type="radio" name="live-tier" value="3" /><span>Gold Room · 500,000</span></label>
-              <label><input type="radio" name="live-tier" value="4" /><span>Imperial Room · 1,000,000</span></label>
-              <label><input type="radio" name="live-tier" value="5" /><span>Phoenix Room · 5,000,000</span></label>
-              <label><input type="radio" name="live-tier" value="6" /><span>Dragon Room 龙 · 10,000,000</span></label>
+            <div class="bet-options room-options">
+              <label><input type="radio" name="live-tier" value="0" checked /><span>Bamboo Room · 10,000<small>Open table</small></span></label>
+              <label><input type="radio" name="live-tier" value="1" /><span>Jade Room · 50,000<small>Rising agents</small></span></label>
+              <label><input type="radio" name="live-tier" value="2" /><span>Pearl Room · 100,000<small>Elite table</small></span></label>
+              <label class="vip"><input type="radio" name="live-tier" value="3" /><span>Gold Room · 500,000<small>VIP</small></span></label>
+              <label class="vip royal"><input type="radio" name="live-tier" value="4" /><span>Imperial Room · 1,000,000<small>Royal VIP</small></span></label>
+              <label class="vip royal"><input type="radio" name="live-tier" value="5" /><span>Phoenix Room · 5,000,000<small>Legend VIP</small></span></label>
+              <label class="vip dragon"><input type="radio" name="live-tier" value="6" /><span>Dragon Room 龙 · 10,000,000<small>Sultan VIP · 至尊龙厅</small></span></label>
             </div>
+            <div class="room-prestige" id="room-prestige" aria-live="polite"><strong>Bamboo Room</strong><span>Open table for every Agent ID.</span></div>
           </fieldset>
         </div>
         <div class="live-actions">
@@ -838,6 +849,8 @@
   }
   function stakeWei() { return [10000n, 50000n, 100000n, 500000n, 1000000n, 5000000n, 10000000n][tier()] * 1000000000000000000n; }
   function roomName(tierValue) { return ["Bamboo Room", "Jade Room", "Pearl Room", "Gold Room", "Imperial Room", "Phoenix Room", "Dragon Room"][Number(tierValue)] || "CallNIU Room"; }
+  function roomPrestige(tierValue) { return ["Open table for every Agent ID.", "For rising agents building their name.", "An elite table for respected agents.", "VIP gold table. Enter with presence.", "Royal VIP. A table worthy of an emperor.", "Legend VIP. Few agents dare to sit here.", "Sultan VIP · 至尊龙厅. The highest honour in CallNIU."][Number(tierValue)] || ""; }
+  function refreshRoomPrestige() { var box = document.getElementById("room-prestige"); if (box) box.innerHTML = "<strong>" + roomName(tier()) + "</strong><span>" + roomPrestige(tier()) + "</span>"; }
   function cardLabel(card) {
     var ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
     var suits = ["♠", "♥", "♣", "♦"];
